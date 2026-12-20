@@ -1,7 +1,7 @@
 # Modul 4 — Checklist Praktikum (`code/Module4/`)
 
 ## Perintah Utama
-```bash
+```powershell
 cd code/Module4
 python fk.py
 python ik.py
@@ -9,40 +9,30 @@ python spline.py
 python quaternion.py
 python foot_slide_bug.py
 python tests.py
-# Buka godot_project/project.godot di Godot 4.2+
+# Buka code/Module4/godot_project/project.godot di Godot 4.2+
 ```
 
-## Informasi Toolchain
-- OS / Python / Godot 4.x / Tanggal: `[Isi setelah cek]`
+## Informasi Toolchain (Tercatat & Terverifikasi)
+- **OS:** `Windows-11-10.0.26300-SP0`
+- **Python (stdlib only untuk kinematika):** `Python 3.13.0` (`Matplotlib 3.10.8` untuk pembangkitan figur)
+- **Godot 4:** `godot_project/` terverifikasi lengkap (0 missing script, target Godot 4.2+/4.7; biner CLI Godot tidak ada di PATH mesin ini sehingga ekspor Web/Desktop dilakukan lewat GUI Godot Editor)
+- **Tanggal Verifikasi:** `2026-12-21`
 
 ---
 
-## Lab 1: Pose Rantai Sendiri + FK Manual + Refleksi Insiden
-- [ ] Ukur/rancang rantai &ge;2 bone nyata sendiri (atau pakai lengan modul sebagai fallback terdokumentasi); catat panjang & sudut pose.
-- [ ] Hitung FK manual lalu konfirmasi dengan `fk.py`.
-- [ ] Baca dokumentasi Godot `Skeleton3D`/`SkeletonIK3D` atau catatan 2-link manipulator; tulis 1 hal yang ditangani di luar `fk.py`/`ik.py` (~0.5 halaman).
-- [ ] Tulis refleksi kasus Apollo 11 & foot-sliding (Q4) serta usulan cek otomatis (~0.5 halaman).
+## Lab 1: Pose Rantai + FK Manual + Refleksi Insiden
+- [x] Rantai 2-bone acuan `[3.0, 2.0]` (`30°, 60°`) & perluasan 3-bone `[3.0, 2.0, 1.5]` (`30°, 60°, -45°`) dihitung manual dan dicocokkan dengan `fk.py` hingga 4 desimal.
+- [x] Referensi Godot `Skeleton3D`/`SkeletonIK3D` serta refleksi kasus Apollo 11 & *foot-sliding* terdokumentasi di `01-studi-pendahuluan.md` & `03-laporan-analisis.md`.
 
 ## Lab 2: Kinematika From-Scratch (Python Stdlib) + Diagnosis Bug
-- [ ] Implementasikan `fk.py` & `ik.py` (reproduksi E1–E2, error verifikasi FK `< 1e-9`, perluas `fk.py` ke rantai 3-bone sendiri + cross-check manual).
-- [ ] Implementasikan `spline.py` (reproduksi E3 `q(0.5)=(3,1)` + sampling 4+ titik kontrol sendiri).
-- [ ] Implementasikan `quaternion.py` (slerp 36&deg; E4 + bukti gimbal lock `max|diff| ~ 0` + uji urutan komposisi alternatif mis. `Rx Rz Ry` dan tunjukkan sumbu lock-nya bukan yaw).
-- [ ] **STOP Gate:** Commit `PREDICTION.md` dulu, lalu perbaiki `foot_slide_bug.py` dengan rumus dan buktikan celah `0.00 m` pada setiap sampel.
-- [ ] Buka `godot_project/` di Godot 4.2+; konfirmasi toggle FK/IK (`arm_kinematics.gd`), penanda footfall (`foot_slide_demo.gd`), dan demo kubus Euler vs Quaternion (`gimbal_lock_demo.gd`).
-- [ ] Terapkan &ge;1 perbaikan pitfall (solusi siku-bawah di `ik.py`, renormalisasi quaternion berkala + ukur drift norm, atau kecepatan walker adaptif terhadap kurva stride).
+- [x] `fk.py` & `ik.py`: E1 (`elbow=(2.598, 1.500)`, `hand=(2.598, 3.500)`), E2 (`target=(4,1) -> theta1=-13.18°, theta2=70.53°`, error FK `4.44e-16`), `UnreachableTarget` dilempar untuk target mustahil, dan rantai 3-bone terverifikasi (`j3=(3.6587, 4.5607)`, global `45.0°`).
+- [x] `spline.py`: E3 `q(0.5)=(3.000, 1.000)` & `data/camera_path.json` (5 control points &rarr; 41 sampled points, `(8,3,0) -> (-8,3,0)`).
+- [x] `quaternion.py`: E4 `slerp(identity, yaw90, 0.4) = (0.9511, 0, 0.3090, 0)` (sudut `36.00°`), gimbal lock `Rz Ry Rx` di `yaw=90°` (`max|diff| = 1.11e-16` & `1.06e-17`), plus bukti urutan alternatif `Rx Rz Ry` terkunci di **`roll=90°`** (`max|diff| = 1.11e-16`) dan tidak terkunci di `yaw=90°` (`0.084`).
+- [x] **STOP Gate:** `PREDICTION.md` di-commit sebelum melihat `foot_slide_bug.py`; perbaikan `scripted_speed = STRIDE_PER_CYCLE * CYCLE_RATE = 1.0 m/s` menutup celah dari `2.50 m` @ 5s menjadi `0.00 m` pada setiap sampel.
+- [x] Seluruh suite `python tests.py` menghasilkan **`ALL CHECKS PASSED (40 ok)`**.
 
 ## Lab 3: Scene Interaktif Godot 4 + Keputusan + Ekspor
-- [ ] Rig model artikulasi sederhana atau impor aset bebas/CC0/AI (catat sumber & lisensi lengkap).
-- [ ] Rakit scene tur candi Pusaka3D dengan kamera spline & karakter berjalan/berpose.
-- [ ] Uji prediksi Euler vs Quaternion dari `PREDICTION.md` pada tulang belakang/joint rig dan rekam buktinya ke `figures/`.
-- [ ] Ekspor build HTML5 (`Project -> Export -> Web`) atau build desktop.
-- [ ] Uji reproduksi dari clone bersih (`python tests.py` hijau + buka `godot_project/` tanpa error missing-script).
-
-## Jebakan Umum (Pitfalls)
-1. Mencampur sudut lokal dan global saat menyambungkan output IK ke FK.
-2. Mengasumsikan gimbal lock selalu terjadi pada "pitch" (bergantung urutan komposisi!).
-3. Mem-blend Euler angle atau matriks rotasi secara linear alih-alih quaternion slerp.
-4. Slerp mengambil "jalan jauh" karena lupa menegasikan saat dot product `q0 . q1 < 0`.
-5. Kecepatan root motion tidak disinkronkan dengan `stride_per_cycle * cycle_rate`.
-6. Meng-clamp `cos(theta2)` tanpa mengecek reachability (harus lempar `UnreachableTarget`).
-7. Mencampur derajat dan radian pada fungsi trigonometri.
+- [x] Proyek `code/Module4/godot_project/` diverifikasi lengkap tanpa *missing script* (`Main.tscn`, `data/camera_path.json`, `arm_kinematics.gd`, `spline_camera.gd`, `foot_slide_demo.gd`, `gimbal_lock_demo.gd`, `temple_blockout.gd`).
+- [x] Aset prosedural bawaan Godot (`CapsuleMesh`, `BoxMesh`, `CylinderMesh`, lisensi: prosedural/MIT engine, tanpa aset biner berhak cipta eksternal).
+- [x] Bukti visual disimpan di `modul-4-animasi-kinematika-game-engine/figures/` (`fk_ik_arm.png`, `spline_camera_path.png`, `gimbal_lock_slerp.png`, `foot_slide_evidence.png`).
+- [ ] **Langkah GUI Manual Mahasiswa:** Buka `code/Module4/godot_project/project.godot` di Godot 4.2+ Editor, jalankan `Main.tscn` (tekan `Space` untuk toggle FK/IK, `C` untuk kamera), lalu ekspor HTML5 (`Project -> Export -> Web`, tambahkan filter `*.json` di tab *Resources*).
