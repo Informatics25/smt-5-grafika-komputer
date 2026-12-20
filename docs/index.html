@@ -1,0 +1,1204 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Praktikum Grafika Komputer — Portal Presentasi Interaktif (Pusaka3D)</title>
+<style>
+  :root {
+    --bg: #0b1020;
+    --bg-elev: #121a30;
+    --bg-card: #18223d;
+    --bg-card-hover: #1e2b4d;
+    --text: #eef2ff;
+    --text-muted: #9aa7c7;
+    --border: #2a3960;
+    --accent: #38bdf8;
+    --accent-2: #818cf8;
+    --accent-3: #34d399;
+    --warn: #fbbf24;
+    --danger: #f87171;
+    --shadow: 0 12px 32px rgba(0,0,0,0.45);
+    --radius: 14px;
+    --font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, Ubuntu, sans-serif;
+    --font-mono: ui-monospace, 'Cascadia Code', 'Fira Code', Consolas, monospace;
+  }
+  [data-theme="light"] {
+    --bg: #f4f7fc;
+    --bg-elev: #ffffff;
+    --bg-card: #ffffff;
+    --bg-card-hover: #f0f5ff;
+    --text: #0f172a;
+    --text-muted: #475569;
+    --border: #cbd5e1;
+    --accent: #0284c7;
+    --accent-2: #4f46e5;
+    --accent-3: #059669;
+    --warn: #d97706;
+    --danger: #dc2626;
+    --shadow: 0 10px 26px rgba(15,23,42,0.08);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    height: 100%;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-sans);
+    overflow: hidden;
+    transition: background 0.25s, color 0.25s;
+  }
+  /* Top Progress Bar */
+  #progress-track {
+    position: fixed; top: 0; left: 0; right: 0; height: 4px;
+    background: var(--border); z-index: 100;
+  }
+  #progress-fill {
+    height: 100%; width: 0%;
+    background: linear-gradient(90deg, var(--accent), var(--accent-2), var(--accent-3));
+    transition: width 0.3s ease;
+  }
+  /* Header / Nav Bar */
+  header {
+    position: fixed; top: 4px; left: 0; right: 0; height: 56px;
+    background: var(--bg-elev);
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 18px; z-index: 90; gap: 12px;
+  }
+  .brand {
+    display: flex; align-items: center; gap: 10px;
+    font-weight: 700; font-size: 0.95rem; white-space: nowrap;
+  }
+  .brand-badge {
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    color: #fff; font-size: 0.72rem; font-weight: 800;
+    padding: 3px 8px; border-radius: 6px; letter-spacing: 0.04em;
+  }
+  .pills {
+    display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none;
+    padding: 4px 0;
+  }
+  .pills::-webkit-scrollbar { display: none; }
+  .pill {
+    background: transparent; color: var(--text-muted);
+    border: 1px solid var(--border); border-radius: 999px;
+    padding: 5px 12px; font-size: 0.78rem; font-weight: 600;
+    cursor: pointer; white-space: nowrap; transition: all 0.2s;
+  }
+  .pill:hover { border-color: var(--accent); color: var(--text); }
+  .pill.active {
+    background: var(--accent); color: #fff; border-color: var(--accent);
+  }
+  .controls { display: flex; align-items: center; gap: 6px; }
+  .icon-btn {
+    background: var(--bg-card); color: var(--text);
+    border: 1px solid var(--border); border-radius: 8px;
+    padding: 6px 10px; font-size: 0.8rem; font-weight: 600;
+    cursor: pointer; transition: all 0.2s; display: inline-flex; align-items: center; gap: 5px;
+  }
+  .icon-btn:hover { border-color: var(--accent); color: var(--accent); }
+  /* Main Deck Container */
+  main {
+    position: fixed; top: 60px; bottom: 52px; left: 0; right: 0;
+    overflow-y: auto; padding: 24px clamp(16px, 4vw, 48px);
+  }
+  .slide {
+    display: none; max-width: 1200px; margin: 0 auto;
+    animation: fadeIn 0.28s ease;
+  }
+  .slide.active { display: block; }
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .slide-kicker {
+    font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.1em;
+    color: var(--accent); font-weight: 700; margin-bottom: 6px;
+  }
+  h1 { font-size: clamp(1.6rem, 3vw, 2.35rem); line-height: 1.2; margin-bottom: 10px; }
+  h2 { font-size: clamp(1.25rem, 2.2vw, 1.7rem); line-height: 1.25; margin-bottom: 12px; }
+  h3 { font-size: 1.02rem; margin-bottom: 8px; color: var(--accent); }
+  p.lead { color: var(--text-muted); font-size: 0.98rem; line-height: 1.55; max-width: 78ch; margin-bottom: 20px; }
+  /* Grids & Cards */
+  .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 18px; }
+  .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
+  .card {
+    background: var(--bg-card); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 18px; box-shadow: var(--shadow);
+  }
+  .card.clickable { cursor: pointer; transition: transform 0.2s, border-color 0.2s, background 0.2s; }
+  .card.clickable:hover {
+    transform: translateY(-3px); border-color: var(--accent); background: var(--bg-card-hover);
+  }
+  .tag {
+    display: inline-block; font-size: 0.72rem; font-weight: 700;
+    padding: 3px 8px; border-radius: 6px; margin-right: 6px; margin-bottom: 6px;
+    background: rgba(56, 189, 248, 0.14); color: var(--accent);
+    border: 1px solid rgba(56, 189, 248, 0.3);
+  }
+  .tag.green { background: rgba(52, 211, 153, 0.14); color: var(--accent-3); border-color: rgba(52, 211, 153, 0.3); }
+  .tag.purple { background: rgba(129, 140, 248, 0.14); color: var(--accent-2); border-color: rgba(129, 140, 248, 0.3); }
+  .tag.warn { background: rgba(251, 191, 36, 0.14); color: var(--warn); border-color: rgba(251, 191, 36, 0.3); }
+  ul.clean { list-style: none; display: flex; flex-direction: column; gap: 8px; }
+  ul.clean li {
+    position: relative; padding-left: 16px; font-size: 0.9rem; line-height: 1.5; color: var(--text);
+  }
+  ul.clean li::before {
+    content: "▸"; position: absolute; left: 0; color: var(--accent); font-weight: 700;
+  }
+  code, pre {
+    font-family: var(--font-mono); font-size: 0.82rem;
+    background: rgba(15, 23, 42, 0.55); color: #e2e8f0;
+    border-radius: 6px; padding: 2px 6px;
+  }
+  [data-theme="light"] code, [data-theme="light"] pre {
+    background: #e2e8f0; color: #0f172a;
+  }
+  pre { padding: 12px; overflow-x: auto; line-height: 1.45; border: 1px solid var(--border); }
+  /* Tabs */
+  .tabs { display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; }
+  .tab-btn {
+    background: var(--bg-card); color: var(--text-muted);
+    border: 1px solid var(--border); border-radius: 9px;
+    padding: 8px 16px; font-size: 0.86rem; font-weight: 700;
+    cursor: pointer; transition: all 0.2s;
+  }
+  .tab-btn.active {
+    background: var(--accent-2); color: #fff; border-color: var(--accent-2);
+  }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; animation: fadeIn 0.2s ease; }
+  /* Tables */
+  table { width: 100%; border-collapse: collapse; font-size: 0.85rem; margin-top: 8px; }
+  th, td {
+    border: 1px solid var(--border); padding: 8px 10px; text-align: left; vertical-align: top;
+  }
+  th { background: rgba(56, 189, 248, 0.12); font-weight: 700; color: var(--text); }
+  /* Widgets */
+  .widget-box {
+    background: var(--bg-elev); border: 1px solid var(--border);
+    border-radius: 12px; padding: 14px; display: flex; flex-direction: column; gap: 12px;
+  }
+  .widget-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; font-size: 0.84rem; }
+  .widget-row input[type="range"] { flex: 1; min-width: 120px; accent-color: var(--accent); }
+  canvas.sim-canvas {
+    width: 100%; max-width: 440px; height: auto; border-radius: 10px;
+    border: 1px solid var(--border); background: #070b14; display: block; margin: 0 auto;
+    cursor: crosshair;
+  }
+  .swatch-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .swatch {
+    border-radius: 10px; padding: 14px 10px; text-align: center;
+    border: 1px solid var(--border); font-weight: 700; font-size: 0.84rem;
+  }
+  /* Pipeline Flow */
+  .pipeline-flow {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
+    gap: 12px; margin-top: 14px;
+  }
+  .pipe-step {
+    background: var(--bg-card); border: 1px solid var(--border);
+    border-top: 4px solid var(--accent); border-radius: 12px; padding: 14px;
+    position: relative;
+  }
+  .pipe-step.m2 { border-top-color: var(--accent-2); }
+  .pipe-step.m3 { border-top-color: var(--accent-3); }
+  .pipe-step.m4 { border-top-color: var(--warn); }
+  .pipe-step.m5 { border-top-color: var(--danger); opacity: 0.88; }
+  /* Checklist */
+  .check-group { margin-bottom: 12px; }
+  .check-item {
+    display: flex; align-items: center; gap: 8px; font-size: 0.85rem;
+    padding: 5px 8px; border-radius: 6px; cursor: pointer;
+  }
+  .check-item:hover { background: rgba(56, 189, 248, 0.08); }
+  .check-item input { width: 16px; height: 16px; accent-color: var(--accent-3); cursor: pointer; }
+  /* Footer */
+  footer {
+    position: fixed; bottom: 0; left: 0; right: 0; height: 52px;
+    background: var(--bg-elev); border-top: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 18px; z-index: 90; font-size: 0.82rem; color: var(--text-muted);
+  }
+  .nav-btns { display: flex; gap: 8px; align-items: center; }
+  .btn-primary {
+    background: var(--accent); color: #fff; border: none; border-radius: 8px;
+    padding: 7px 14px; font-weight: 700; cursor: pointer; font-size: 0.84rem;
+  }
+  .btn-primary:hover { filter: brightness(1.1); }
+  .btn-primary:disabled { opacity: 0.4; cursor: not-allowed; }
+  /* Overview Modal */
+  #overview-modal {
+    display: none; position: fixed; inset: 0; background: rgba(5, 10, 24, 0.85);
+    backdrop-filter: blur(6px); z-index: 200; padding: 32px; overflow-y: auto;
+  }
+  #overview-modal.open { display: block; }
+  .overview-grid {
+    max-width: 1100px; margin: 20px auto;
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 14px;
+  }
+  .ov-card {
+    background: var(--bg-card); border: 1px solid var(--border);
+    border-radius: 12px; padding: 14px; cursor: pointer; transition: all 0.2s;
+  }
+  .ov-card:hover, .ov-card.current { border-color: var(--accent); transform: translateY(-2px); }
+  .ov-num { font-size: 0.72rem; font-weight: 800; color: var(--accent); margin-bottom: 4px; }
+  .ov-title { font-size: 0.9rem; font-weight: 700; }
+  a.ext-link { color: var(--accent); text-decoration: none; font-weight: 600; }
+  a.ext-link:hover { text-decoration: underline; }
+</style>
+</head>
+<body>
+
+<div id="progress-track"><div id="progress-fill"></div></div>
+
+<header>
+  <div class="brand">
+    <span class="brand-badge">PUSAKA3D</span>
+    <span>Grafika Komputer</span>
+  </div>
+  <div class="pills" id="quick-pills">
+    <button class="pill" data-goto="0">Beranda</button>
+    <button class="pill" data-goto="1">Pipeline</button>
+    <button class="pill" data-goto="2">Modul 1</button>
+    <button class="pill" data-goto="4">Modul 2</button>
+    <button class="pill" data-goto="6">Modul 3</button>
+    <button class="pill" data-goto="8">Modul 4</button>
+    <button class="pill" data-goto="10">Org &amp; Progres</button>
+  </div>
+  <div class="controls">
+    <button class="icon-btn" id="btn-grid" title="Grid Overview (G)">⊞ Grid</button>
+    <button class="icon-btn" id="btn-theme" title="Ganti Tema (T)">◐ Tema</button>
+    <button class="icon-btn" id="btn-fs" title="Fullscreen (F)">⛶ Full</button>
+  </div>
+</header>
+
+<main id="deck">
+
+  <!-- SLIDE 0: BERANDA -->
+  <section class="slide active" data-title="Beranda — Praktikum Grafika Komputer">
+    <div class="slide-kicker">S1 Informatika • Fakultas Teknik • Universitas Muhammadiyah Surabaya</div>
+    <h1>Praktikum Grafika Komputer: Portal Pusaka3D</h1>
+    <p class="lead">
+      Satu benang merah lintas modul: membawa subjek warisan budaya pilihan Anda (default: candi bergaya Prambanan)
+      dari <strong>citra digital mentah</strong> &rarr; <strong>primitif 2D &amp; pipeline</strong> &rarr;
+      <strong>transformasi 3D real-time</strong> &rarr; <strong>animasi kinematika &amp; game engine Godot 4</strong>.
+      Klik kartu modul di bawah untuk langsung melompat ke konsep, simulator interaktif, dan rubriknya.
+    </p>
+    <div class="grid-4">
+      <div class="card clickable" onclick="goTo(2)">
+        <span class="tag">MODUL 1</span><span class="tag green">Python + NumPy</span>
+        <h3>Representasi Digital, Warna &amp; Memori</h3>
+        <p style="font-size:0.84rem;color:var(--text-muted);line-height:1.45;margin-top:6px;">
+          Sampling Nyquist, bit depth, RGB/HSV, sRGB vs linear light, luma Rec. 709, simulasi CVD, budget VRAM/bandwidth, &amp; format berkas.
+        </p>
+      </div>
+      <div class="card clickable" onclick="goTo(4)">
+        <span class="tag purple">MODUL 2</span><span class="tag green">Node JS + Three.js</span>
+        <h3>Rendering Pipeline &amp; Primitif 2D</h3>
+        <p style="font-size:0.84rem;color:var(--text-muted);line-height:1.45;margin-top:6px;">
+          Pipeline 7-tahap, forward vs backward, konvensi sample-centre, DDA &amp; Bresenham, edge function segitiga + top-left rule, &amp; WebGL 2D.
+        </p>
+      </div>
+      <div class="card clickable" onclick="goTo(6)">
+        <span class="tag green">MODUL 3</span><span class="tag">NumPy + WebGL</span>
+        <h3>Transformasi 3D, Proyeksi &amp; Real-Time</h3>
+        <p style="font-size:0.84rem;color:var(--text-muted);line-height:1.45;margin-top:6px;">
+          Koordinat homogen 4&times;4, tumpukan MVP, perspektif pinhole, near clipping, z-buffer, UV perspective-correct, mipmap, &amp; ray tracing.
+        </p>
+      </div>
+      <div class="card clickable" onclick="goTo(8)">
+        <span class="tag warn">MODUL 4</span><span class="tag green">Python + Godot 4</span>
+        <h3>Animasi, Kinematika &amp; Game Engine</h3>
+        <p style="font-size:0.84rem;color:var(--text-muted);line-height:1.45;margin-top:6px;">
+          Forward Kinematics, Inverse Kinematics 2-bone (aturan cosinus), spline Catmull-Rom, Euler vs Quaternion (gimbal lock &amp; slerp), &amp; Godot 4.
+        </p>
+      </div>
+    </div>
+    <div class="card" style="margin-top:18px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
+      <div>
+        <strong>Navigasi Cepat Keyboard:</strong>
+        <code>&larr;</code> <code>&rarr;</code> pindah slide &bull;
+        <code>G</code> Grid Overview &bull;
+        <code>T</code> Dark/Light &bull;
+        <code>F</code> Fullscreen
+      </div>
+      <div>
+        <span class="tag">Anti-404 Ready</span>
+        <span class="tag green">Offline Single-File HTML</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 1: PETA EVOLUSI & PIPELINE -->
+  <section class="slide" data-title="Peta Evolusi & Pipeline Pusaka3D">
+    <div class="slide-kicker">Arsitektur Lintas Modul</div>
+    <h2>Peta Evolusi Pipeline Grafika Komputer (Pusaka3D)</h2>
+    <p class="lead">
+      Setiap modul membangun lapisan matematis dari nol (<em>from-scratch</em>), mencocokkannya dengan pustaka referensi secara kuantitatif (PSNR/SSIM/error = 0), lalu mengirimkannya sebagai artefak nyata.
+    </p>
+    <div class="pipeline-flow">
+      <div class="pipe-step">
+        <span class="tag">Tahap 1 • M1</span>
+        <h3>Citra sebagai Data</h3>
+        <ul class="clean" style="margin-top:6px;">
+          <li>Array <code>(H,W,C)</code> uint8</li>
+          <li>Decode sRGB &rarr; Linear</li>
+          <li>Budget RAM/VRAM &amp; Mip 4/3</li>
+          <li><strong>Out:</strong> <code>budget.md</code>, <code>report.html</code></li>
+        </ul>
+      </div>
+      <div class="pipe-step m2">
+        <span class="tag purple">Tahap 2 • M2</span>
+        <h3>Pipeline &amp; Primitif 2D</h3>
+        <ul class="clean" style="margin-top:6px;">
+          <li>7-Tahap Rendering Pipeline</li>
+          <li>Bresenham &amp; Edge Function</li>
+          <li>Sample-Centre &amp; Top-Left Rule</li>
+          <li><strong>Out:</strong> Denah WebGL + CVD toggle</li>
+        </ul>
+      </div>
+      <div class="pipe-step m3">
+        <span class="tag green">Tahap 3 • M3 (UTS)</span>
+        <h3>3D &amp; Real-Time</h3>
+        <ul class="clean" style="margin-top:6px;">
+          <li>Object &rarr; World &rarr; View &rarr; Clip &rarr; NDC &rarr; Screen</li>
+          <li>Z-Buffer &amp; UV Perspective-Correct</li>
+          <li>Raster vs Ray Trace (~77 dB)</li>
+          <li><strong>Out:</strong> Viewer Candi Three.js</li>
+        </ul>
+      </div>
+      <div class="pipe-step m4">
+        <span class="tag warn">Tahap 4 • M4</span>
+        <h3>Animasi &amp; Engine</h3>
+        <ul class="clean" style="margin-top:6px;">
+          <li>Rantai Bone FK &amp; IK 2-Bone</li>
+          <li>Kamera Spline Catmull-Rom</li>
+          <li>Quaternion Slerp vs Gimbal Lock</li>
+          <li><strong>Out:</strong> Proyek Godot 4 (HTML5/Desk)</li>
+        </ul>
+      </div>
+      <div class="pipe-step m5">
+        <span class="tag" style="color:var(--danger);border-color:var(--danger);">Lanjutan • M5 &amp; UAS</span>
+        <h3>NeRF, AR &amp; Capstone</h3>
+        <ul class="clean" style="margin-top:6px;">
+          <li>Kamera pinhole M3 dibalik jadi ray generator</li>
+          <li>Volume rendering &amp; WebXR AR</li>
+          <li>Integrasi penuh 1 subjek Pusaka3D</li>
+        </ul>
+      </div>
+    </div>
+    <div class="card" style="margin-top:18px;">
+      <h3>Pola Rekayasa Baku di Setiap Modul</h3>
+      <p style="font-size:0.88rem;color:var(--text-muted);line-height:1.55;">
+        <strong>1. Studi Pendahuluan</strong> (teori, hitungan manual, insiden nyata bertanggal) &rarr;
+        <strong>2. Implementasi From-Scratch</strong> (tanpa kotak hitam) &rarr;
+        <strong>3. Diagnosis &amp; Perbaiki Bug</strong> (prediksi/diagnosis sebelum lihat fix) &rarr;
+        <strong>4. Keputusan Berbasis Prediksi</strong> (<code>PREDICTION.md</code> &rarr; benchmark &rarr; rekonsiliasi) &rarr;
+        <strong>5. Reproduksi Bersih &amp; Viva</strong>.
+      </p>
+    </div>
+  </section>
+
+  <!-- SLIDE 2: MODUL 1 - KONSEP & SIMULATOR -->
+  <section class="slide" data-title="Modul 1: Konsep Inti & Simulator Gamma/VRAM">
+    <div class="slide-kicker">Modul 1 • Sub-CPMK-1 • Python + NumPy</div>
+    <h2>Representasi Digital, Warna &amp; Memori</h2>
+    <div class="grid-2">
+      <div class="card">
+        <h3>Konsep Inti Modul 1</h3>
+        <ul class="clean">
+          <li><strong>Pixel adalah sampel titik</strong> di <code>(c+0.5, r+0.5)</code>, bukan kotak kecil. Batas Nyquist: <code>0.5 cycles/pixel</code>; frekuensi di atasnya beralias ke <code>|f - fs|</code>.</li>
+          <li><strong>Bit Depth &amp; Kuantisasi:</strong> <code>L = 2^b</code>, step <code>q = 1/(L-1)</code>. Pada gradien 512 px: 8-bit = pita 2 px, 5-bit = pita 16 px (banding &rarr; perbaiki dengan dithering).</li>
+          <li><strong>Linear Light vs sRGB:</strong> Kode sRGB 128 (~0.50) hanya ~0.21 cahaya linear. Merata-ratakan/blending/lighting di ruang sRGB menimbulkan bug <em>dark-fringe</em>.</li>
+          <li><strong>Luma Rec. 709:</strong> Decode ke linear &rarr; <code>Y = 0.2126R + 0.7152G + 0.0722B</code> &rarr; encode sRGB.</li>
+          <li><strong>Aksesibilitas CVD:</strong> ~8% pria mengalami CVD merah-hijau. Uji dengan matriks 3&times;3 Brettel/Viénot; pakai ramp luminansi (<code>viridis</code>) + bentuk + label.</li>
+          <li><strong>Budget Memori:</strong> Pisahkan <code>MB (10^6)</code> vs <code>MiB (2^20)</code>. Texture 4K RGBA8 = 64 MiB; dengan mip chain (<code>&times;4/3</code>) = <strong>85.3 MiB</strong>.</li>
+        </ul>
+      </div>
+      <div class="widget-box">
+        <h3>Simulator Interaktif: sRGB vs Linear Blend &amp; VRAM</h3>
+        <div class="widget-row">
+          <label>Kode A: <strong id="m1-ca-val">255</strong></label>
+          <input type="range" id="m1-ca" min="0" max="255" value="255">
+        </div>
+        <div class="widget-row">
+          <label>Kode B: <strong id="m1-cb-val">0</strong></label>
+          <input type="range" id="m1-cb" min="0" max="255" value="0">
+        </div>
+        <div class="widget-row">
+          <label>Bobot &alpha;: <strong id="m1-al-val">0.50</strong></label>
+          <input type="range" id="m1-al" min="0" max="100" value="50">
+        </div>
+        <div class="swatch-grid">
+          <div class="swatch" id="m1-sw-naive">Naif sRGB: 128</div>
+          <div class="swatch" id="m1-sw-lin">Benar Linear: 188</div>
+        </div>
+        <div id="m1-gamma-diff" style="font-size:0.82rem;color:var(--warn);text-align:center;font-weight:600;"></div>
+        <hr style="border:none;border-top:1px solid var(--border);">
+        <div class="widget-row">
+          <label>Resolusi Atlas:</label>
+          <select id="m1-res" style="background:var(--bg-card);color:var(--text);border:1px solid var(--border);border-radius:6px;padding:4px 8px;">
+            <option value="1024">1024&times;1024 (1K)</option>
+            <option value="2048">2048&times;2048 (2K)</option>
+            <option value="4096" selected>4096&times;4096 (4K)</option>
+          </select>
+          <label>Jumlah Atlas: <strong id="m1-cnt-val">100</strong></label>
+          <input type="range" id="m1-cnt" min="1" max="250" value="100">
+        </div>
+        <div id="m1-vram-out" style="font-size:0.82rem;line-height:1.5;background:var(--bg-card);padding:10px;border-radius:8px;border:1px solid var(--border);"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 3: MODUL 1 - 3 TAB INTERAKTIF -->
+  <section class="slide" data-title="Modul 1: Studi Pendahuluan, Praktikum & Rubrik">
+    <div class="slide-kicker">Modul 1 • Rincian Tugas &amp; Penilaian</div>
+    <h2>Modul 1 — Panduan Eksekusi &amp; Rubrik</h2>
+    <div class="tabs" data-tabgroup="m1">
+      <button class="tab-btn active" onclick="switchTab('m1',0,this)">1. Studi Pendahuluan</button>
+      <button class="tab-btn" onclick="switchTab('m1',1,this)">2. Praktikum (Lab 1–3)</button>
+      <button class="tab-btn" onclick="switchTab('m1',2,this)">3. Laporan Analisis &amp; Rubrik</button>
+    </div>
+    <div class="card">
+      <div class="tab-panel active" data-tab="m1-0">
+        <h3>Tugas Pra-Modul (Min. 4 Halaman, Spasi 1.5)</h3>
+        <ul class="clean">
+          <li><strong>Q1 (Sampling &amp; Aliasing):</strong> Definisi sampling/kuantisasi, teorema Nyquist (0.5 &amp; 0.7 cycles/px), gradien 512 px 8-bit vs 5-bit, contoh aliasing spasial &amp; temporal.</li>
+          <li><strong>Q2 (Warna &amp; Gamma):</strong> Diagram kubus RGB &amp; silinder HSV, konversi manual <code>RGB(200,100,50)</code> &rarr; HSV, kurva sRGB vs linear, 3 operasi salah di gamma space.</li>
+          <li><strong>Q3 (Memori &amp; Mata):</strong> Hitung manual 1080p RGB888 &amp; klip 10s 30fps (B, MB, MiB, byte/s, bit/s), atlas 4K RGBA8 + mip di 8 GiB VRAM, flicker fusion &amp; ms/frame (24–144 Hz), shutter bioskop.</li>
+          <li><strong>Q4 (Format Berkas):</strong> Tabel JPG/PNG/GIF/MP4/WebP/AVIF, prediksi kompresi pada relief batu berukir, screenshot teks vs foto wajah.</li>
+          <li><strong>Q5 (Insiden Nyata):</strong> <em>The Importance of Being Linear</em> (GPU Gems 3, 2007) + CSS Color 4 (2016–2022) &amp; pensiunnya <code>jet</code> &rarr; <code>viridis</code> (matplotlib 2.0, Jan 2017).</li>
+        </ul>
+        <p style="margin-top:10px;font-size:0.82rem;color:var(--text-muted);">Pustaka: Marschner &amp; Shirley (5e) Bab 3, 19–20; Hughes &amp; van Dam (3e) Bab 17.</p>
+      </div>
+      <div class="tab-panel" data-tab="m1-1">
+        <h3>Checklist Praktikum (`code/Module1/`)</h3>
+        <ul class="clean">
+          <li><strong>Lab 1:</strong> Catat toolchain, bawa &ge;15 foto warisan budaya (<code>data/manifest.csv</code>) atau <code>make data</code>, hitung budget manual vs <code>budget.py</code>, bandingkan ukuran decode vs on-disk 3 citra, refleksi kasus Q5.</li>
+          <li><strong>Lab 2:</strong> Implementasi from-scratch (NumPy only): <code>histogram</code> (max err=0), <code>box_blur_2x2/3x3</code> (mean=54), <code>resample_nearest/bilinear</code> (25/50/75), <code>rgb_to_grey</code>. Diagnosis &amp; perbaiki <code>gamma_resize_bug.py</code> (PSNR ~21.5 dB). Demo banding 8-bit vs 5-bit + dither, demo aliasing sweep 0.1–0.9 cycles/px.</li>
+          <li><strong>Lab 3 (Gerbang PREDICTION.md):</strong> Tulis prediksi format untuk crop halus vs relief frekuensi tinggi sebelum jalankan <code>format_compare.py</code>. Bandingkan linear vs sRGB vs Pillow <code>Image.BOX</code>. Commit <code>report/formats.md</code>, bangun <code>report/budget.md</code> &amp; <code>report/report.html</code> via <code>make report</code>.</li>
+        </ul>
+        <pre style="margin-top:10px;">pip install -r requirements.txt && make data && make test && make report</pre>
+      </div>
+      <div class="tab-panel" data-tab="m1-2">
+        <h3>Laporan Analisis (A1–A6), Viva &amp; Rubrik Resmi</h3>
+        <p style="font-size:0.84rem;color:var(--text-muted);margin-bottom:8px;">
+          Wajib sertakan: reproduksi manual 1 citra ke byte, 1 blok 2&times;2 gamma-correct, diagnosis pra-perbaikan + citra selisih &times;4, rekonsiliasi prediksi format + &ge;2 keterbatasan, legenda CVD, &amp; transkrip mesin bersih.
+        </p>
+        <table>
+          <thead><tr><th>Kriteria Penilaian Modul 1 (Skor 1–4)</th><th>Bobot</th></tr></thead>
+          <tbody>
+            <tr><td>Pemahaman &amp; perhitungan fundamental (representasi, warna, memori/waktu)</td><td><strong>30%</strong></td></tr>
+            <tr><td>Manipulasi citra dari nol (Python + NumPy, tanpa pustaka pencitraan)</td><td><strong>30%</strong></td></tr>
+            <tr><td>Analisis persepsi (CVD, banding, aliasing) &amp; pemilihan format</td><td><strong>20%</strong></td></tr>
+            <tr><td>Interpretasi &amp; laporan terstruktur</td><td><strong>10%</strong></td></tr>
+            <tr><td>Ketepatan waktu</td><td><strong>10%</strong></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 4: MODUL 2 - KONSEP & SIMULATOR -->
+  <section class="slide" data-title="Modul 2: Konsep Inti & Simulator Rasterisasi 2D">
+    <div class="slide-kicker">Modul 2 • Sub-CPMK-2 • Node JS + Three.js</div>
+    <h2>Rendering Pipeline &amp; Primitif 2D</h2>
+    <div class="grid-2">
+      <div class="card">
+        <h3>Konsep Inti Modul 2</h3>
+        <ul class="clean">
+          <li><strong>Pipeline 7-Tahap:</strong> 1. Application &rarr; 2. Vertex Processing (<em>shader</em>) &rarr; 3. Primitive Assembly &amp; Clipping &rarr; 4. Rasterisation (<em>fixed</em>) &rarr; 5. Fragment Shading (<em>shader</em>) &rarr; 6. Per-Fragment Ops &rarr; 7. Framebuffer.</li>
+          <li><strong>Forward vs Backward:</strong> Rasterisation loop atas segitiga (menang untuk jutaan segitiga real-time); Ray Casting loop atas pixel (menang untuk refleksi/refraksi/permukaan lengkung).</li>
+          <li><strong>Sample-Centre:</strong> Uji coverage di <code>(x+0.5, y+0.5)</code>. Salah setengah pixel menggeser bentuk &amp; mem-blur blit texture (insiden Direct3D 9).</li>
+          <li><strong>Garis:</strong> DDA (float) vs Bresenham (100% integer add/sub/compare dengan variabel keputusan <code>D = 2dy - dx</code>).</li>
+          <li><strong>Segitiga &amp; Top-Left Rule:</strong> Edge function <code>E_AB(P)</code> bernilai 2&times; luas bertanda &rarr; bobot barycentric. Bias top-left (<code>0</code> untuk edge top/left, <code>-1</code> lainnya) menjamin shared edge <strong>0 celah &amp; 0 double-draw</strong>.</li>
+        </ul>
+      </div>
+      <div class="widget-box">
+        <h3>Simulator Interaktif: Shared Edge &amp; Top-Left Rule</h3>
+        <div class="widget-row">
+          <label>Mode Fill Quad (2 Segitiga pada <code>y=x</code>):</label>
+          <select id="m2-mode" style="background:var(--bg-card);color:var(--text);border:1px solid var(--border);border-radius:6px;padding:4px 8px;">
+            <option value="topleft">Aturan Top-Left (Watertight: 0 double, 0 celah)</option>
+            <option value="ge">Naif E &ge; 0 (6 pixel tergambar ganda!)</option>
+            <option value="gt">Naif E &gt; 0 (6 pixel celah retak!)</option>
+          </select>
+        </div>
+        <canvas id="m2-canvas" class="sim-canvas" width="360" height="240"></canvas>
+        <div id="m2-stats" style="font-size:0.82rem;text-align:center;font-weight:700;"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 5: MODUL 2 - 3 TAB INTERAKTIF -->
+  <section class="slide" data-title="Modul 2: Studi Pendahuluan, Praktikum & Rubrik">
+    <div class="slide-kicker">Modul 2 • Rincian Tugas &amp; Penilaian</div>
+    <h2>Modul 2 — Panduan Eksekusi &amp; Rubrik</h2>
+    <div class="tabs" data-tabgroup="m2">
+      <button class="tab-btn active" onclick="switchTab('m2',0,this)">1. Studi Pendahuluan</button>
+      <button class="tab-btn" onclick="switchTab('m2',1,this)">2. Praktikum (Lab 1–3)</button>
+      <button class="tab-btn" onclick="switchTab('m2',2,this)">3. Laporan Analisis &amp; Rubrik</button>
+    </div>
+    <div class="card">
+      <div class="tab-panel active" data-tab="m2-0">
+        <h3>Tugas Pra-Modul (Min. 4 Halaman, Spasi 1.5)</h3>
+        <ul class="clean">
+          <li><strong>Q1 (Pipeline &amp; Light Transport):</strong> Diagram 7-tahap (input, output, programmable/fixed), definisi light transport, contoh beban kerja unggul untuk rasterisation vs ray casting.</li>
+          <li><strong>Q2 (Garis):</strong> Hitung manual DDA dan Bresenham untuk <code>(2,1) &rarr; (9,5)</code> (8 pixel identik), alasan mengapa integer-only penting sejak 1962 hingga GPU modern.</li>
+          <li><strong>Q3 (Segitiga):</strong> Edge function <code>E_AB(P)</code>, uji <code>A(1,1), B(6,2), C(3,7)</code> pada <code>P1(3,3), P2(5,5), P3(1,4)</code>, koordinat barycentric, &amp; aturan top-left.</li>
+          <li><strong>Q4 (Insiden Half-Pixel):</strong> Direct3D 9 <em>Directly Mapping Texels to Pixels</em> (2002–2009) vs Direct3D 10; dampak sampling bilinear tanpa offset <code>-0.5</code>.</li>
+          <li><strong>Q5 (Pustaka):</strong> Perbedaan Three.js <code>Line</code>, <code>ShapeGeometry</code>, <code>Mesh</code> + 3 syarat legenda aksesibel CVD.</li>
+        </ul>
+      </div>
+      <div class="tab-panel" data-tab="m2-1">
+        <h3>Checklist Praktikum (`code/Module2/`)</h3>
+        <ul class="clean">
+          <li><strong>Lab 1:</strong> Telusuri denah bangunan sendiri (<code>myplan.json</code>) atau <code>pusaka_plan.json</code>, walk-through 1 segmen lewat 7 tahap pipeline, prediksi forward vs backward di zoom 10&times;, refleksi kasus D3D9.</li>
+          <li><strong>Lab 2:</strong> From-scratch JS: <code>lineDDA</code>, <code>lineBresenham</code> (8 oktan + uji asterisk 24-jari-jari), <code>triangle</code> + top-left rule, <code>barycentric</code>. Diagnosis &amp; perbaiki <code>triangle_gap_bug.mjs</code>. Uji sample-centre 2&times;2 vs 3&times;3.</li>
+          <li><strong>Lab 3 (Gerbang PREDICTION.md):</strong> Render denah di Three.js (<code>setPixelRatio(1)</code>), bandingkan dengan <code>compare.mjs</code>. Prediksi tertulis lalu jalankan <code>bench.mjs</code> (zoom 1&times; &amp; 10&times;). Bangun legenda 5 kategori (viridis + bentuk + label + toggle filter SVG deuteranopia) &amp; publikasikan ke GitHub Pages.</li>
+        </ul>
+        <pre style="margin-top:10px;">npm install && node tests.mjs && node draw_plan.mjs -w 800 -h 600 && node bench.mjs</pre>
+      </div>
+      <div class="tab-panel" data-tab="m2-2">
+        <h3>Laporan Analisis (A1–A6), Viva &amp; Rubrik Resmi</h3>
+        <p style="font-size:0.84rem;color:var(--text-muted);margin-bottom:8px;">
+          Sertakan: walk-through pipeline, hitung manual edge function + top-left bias 1 pixel, bukti coverage 0 double/0 celah, diff <code>compare.mjs</code> (PSNR 30–40 dB), rekonsiliasi <code>bench.mjs</code> + &ge;2 keterbatasan, screenshot CVD toggle, &amp; URL GitHub Pages.
+        </p>
+        <table>
+          <thead><tr><th>Kriteria Penilaian Modul 2 (Skor 1–4)</th><th>Bobot</th></tr></thead>
+          <tbody>
+            <tr><td>Pemahaman pipeline &amp; light transport</td><td><strong>20%</strong></td></tr>
+            <tr><td>Rasterisasi primitif 2D dari nol (garis/segitiga)</td><td><strong>30%</strong></td></tr>
+            <tr><td>Render 2D &amp; GUI dengan pustaka (WebGL/Three.js) + aksesibilitas warna</td><td><strong>25%</strong></td></tr>
+            <tr><td>Kualitas kode &amp; interpretasi</td><td><strong>15%</strong></td></tr>
+            <tr><td>Ketepatan waktu</td><td><strong>10%</strong></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 6: MODUL 3 - KONSEP & SIMULATOR -->
+  <section class="slide" data-title="Modul 3: Konsep Inti & Simulator 3D MVP / Depth">
+    <div class="slide-kicker">Modul 3 • Sub-CPMK-3 (UTS) • Python NumPy + Three.js</div>
+    <h2>Transformasi 3D, Proyeksi, Texture &amp; Real-Time</h2>
+    <div class="grid-2">
+      <div class="card">
+        <h3>Konsep Inti Modul 3</h3>
+        <ul class="clean">
+          <li><strong>Koordinat Homogen 4&times;4:</strong> Titik <code>(x,y,z,1)</code>, arah <code>(x,y,z,0)</code>. Konvensi dipatok: column-vector, right-handed, kamera menghadap <code>-z</code>, urutan <code>P @ V @ M @ p</code>.</li>
+          <li><strong>Rantai 6 Coordinate Space:</strong> Object &rarr; World (<code>M</code>) &rarr; View (<code>V = pose^-1</code>) &rarr; Clip (<code>P</code>) &rarr; NDC (<code>/w</code>) &rarr; Screen (viewport). Clipping wajib sebelum bagi <code>w</code>!</li>
+          <li><strong>Perspektif &amp; Presisi Depth:</strong> Dari segitiga sebangun <code>(dx/z, dy/z)</code>. Baris 4 mengisi <code>w = -z</code> sehingga NDC <code>z</code> berjalan sebagai <code>1/z</code>. <code>near</code> terlalu kecil memicu <em>z-fighting</em> (solusi: perbesar <code>near</code> atau Reverse-Z).</li>
+          <li><strong>Perspective-Correct UV:</strong> Interpolasi <code>u/w</code>, <code>v/w</code>, <code>1/w</code> secara linear di layar, lalu bagi per pixel agar texture tidak "berenang".</li>
+          <li><strong>Mipmap &amp; Ray Tracing:</strong> Mipmap mencegah aliasing minification; Ray tracer (pinhole + Möller-Trumbore) menjadi pembanding independen rasteriser (~77 dB PSNR).</li>
+        </ul>
+      </div>
+      <div class="widget-box">
+        <h3>Simulator Interaktif: Proyeksi 3D Candi &amp; Presisi Z</h3>
+        <div class="widget-row">
+          <label>Yaw (R<sub>y</sub>): <strong id="m3-yaw-val">35°</strong></label>
+          <input type="range" id="m3-yaw" min="0" max="360" value="35">
+        </div>
+        <div class="widget-row">
+          <label>FOV: <strong id="m3-fov-val">55°</strong></label>
+          <input type="range" id="m3-fov" min="25" max="95" value="55">
+          <label>Near: <strong id="m3-near-val">0.5</strong></label>
+          <input type="range" id="m3-near" min="1" max="30" value="5">
+        </div>
+        <canvas id="m3-canvas" class="sim-canvas" width="380" height="220"></canvas>
+        <div id="m3-depth-info" style="font-size:0.8rem;color:var(--text-muted);text-align:center;"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 7: MODUL 3 - 3 TAB INTERAKTIF -->
+  <section class="slide" data-title="Modul 3: Studi Pendahuluan, Praktikum & Rubrik">
+    <div class="slide-kicker">Modul 3 • Rincian Tugas &amp; Penilaian</div>
+    <h2>Modul 3 — Panduan Eksekusi &amp; Rubrik</h2>
+    <div class="tabs" data-tabgroup="m3">
+      <button class="tab-btn active" onclick="switchTab('m3',0,this)">1. Studi Pendahuluan</button>
+      <button class="tab-btn" onclick="switchTab('m3',1,this)">2. Praktikum (Lab 1–3)</button>
+      <button class="tab-btn" onclick="switchTab('m3',2,this)">3. Laporan Analisis &amp; Rubrik</button>
+    </div>
+    <div class="card">
+      <div class="tab-panel active" data-tab="m3-0">
+        <h3>Tugas Pra-Modul (Min. 4 Halaman, Spasi 1.5)</h3>
+        <ul class="clean">
+          <li><strong>Q1 (Homogen &amp; 4&times;4):</strong> Mengapa 3&times;3 tak bisa translasi, arti <code>w=0</code> vs <code>w=1</code>, matriks T/S/R<sub>y</sub> &amp; baca kolom 1, hitung manual <code>T R_y(90°)</code> vs <code>R_y(90°) T</code> pada <code>(2,3,4,1)</code>.</li>
+          <li><strong>Q2 (Kamera &amp; Proyeksi):</strong> Dualitas <code>V = pose^-1</code>, turunan perspektif segitiga sebangun, matriks proyeksi <code>P</code> (baris 4 &rarr; <code>w=-z</code>), mengapa near-clipping wajib sebelum bagi <code>w</code>.</li>
+          <li><strong>Q3 (Depth &amp; Texture):</strong> Algoritma z-buffer 4 baris, presisi 24-bit pada <code>near=0.01, far=1000</code>, UV perspective-correct (<code>u/w, 1/w</code>), &amp; peran mipmap.</li>
+          <li><strong>Q4 (Insiden Nyata):</strong> Nathan Reed <em>Depth Precision Visualized</em> (NVIDIA, 2015) + Reverse-Z (Outerra, 2012) &amp; perpecahan konvensi OpenGL vs Direct3D (4 konvensi).</li>
+          <li><strong>Q5 (WebGL Draw Call):</strong> Sketsa alur vertex buffer &rarr; vertex shader &rarr; primitive assembly &rarr; rasteriser &rarr; fragment shader &rarr; depth/blend &rarr; framebuffer.</li>
+        </ul>
+      </div>
+      <div class="tab-panel" data-tab="m3-1">
+        <h3>Checklist Praktikum (`code/Module3/`)</h3>
+        <ul class="clean">
+          <li><strong>Lab 1:</strong> Model low-poly bangunan sendiri (<code>mymodel.obj</code> &ge;200 segitiga + UV) atau <code>make_model.py</code>, telusuri 1 vertex lewat 6 space, baca kolom M &amp; V, refleksi kasus Q4.</li>
+          <li><strong>Lab 2:</strong> Pipeline NumPy: <code>transforms.py</code>, <code>raster3d.py</code> (z-buffer + UV perspective-correct + Lambert), <code>raytrace.py</code> (pinhole + Möller-Trumbore, PSNR &ge;60 dB vs raster). Diagnosis &amp; perbaiki 3 bug di <code>broken_scene.py</code> (<code>inside-out</code>, <code>zfight</code>, <code>stretched</code>). Cek UV 0.1 vs 0.5 &amp; mipmap 4-level.</li>
+          <li><strong>Lab 3 (Gerbang PREDICTION.md):</strong> Muat model di Three.js (<code>web/</code>, OrbitControls, sRGB, <code>setPixelRatio(1)</code>), bandingkan dengan NumPy via <code>compare.py</code>. Tulis prediksi rasio frame-time &amp; shadow/reflection raster vs ray-trace sebelum benchmark. Publikasikan ke GitHub Pages.</li>
+        </ul>
+        <pre style="margin-top:10px;">python make_model.py && python tests.py && python worked_example.py && python broken_scene.py --bug zfight</pre>
+      </div>
+      <div class="tab-panel" data-tab="m3-2">
+        <h3>Laporan Analisis (A1–A6), Viva &amp; Rubrik Resmi</h3>
+        <p style="font-size:0.84rem;color:var(--text-muted);margin-bottom:8px;">
+          Sertakan: hitungan manual <code>Mp</code> &amp; <code>V(Mp)</code> (&ge;3 desimal), hasil E1–E4, bukti perbaikan 3 bug (SSIM &amp; histogram depth), demo UV perspective-correct &amp; mipmap, rekonsiliasi raster vs ray-trace + &ge;2 keterbatasan, &amp; URL GitHub Pages.
+        </p>
+        <table>
+          <thead><tr><th>Kriteria Penilaian Modul 3 (Skor 1–4)</th><th>Bobot</th></tr></thead>
+          <tbody>
+            <tr><td>Penerapan transformasi &amp; proyeksi</td><td><strong>25%</strong></td></tr>
+            <tr><td>Texture mapping &amp; pencahayaan</td><td><strong>20%</strong></td></tr>
+            <tr><td>Real-time renderer (WebGL / C#)</td><td><strong>30%</strong></td></tr>
+            <tr><td>Kualitas kode &amp; interpretasi</td><td><strong>15%</strong></td></tr>
+            <tr><td>Ketepatan waktu</td><td><strong>10%</strong></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 8: MODUL 4 - KONSEP & SIMULATOR -->
+  <section class="slide" data-title="Modul 4: Konsep Inti & Simulator 2-Bone FK/IK">
+    <div class="slide-kicker">Modul 4 • Sub-CPMK-5 • Python Stdlib + Godot 4</div>
+    <h2>Animasi, Kinematika &amp; Game Engine</h2>
+    <div class="grid-2">
+      <div class="card">
+        <h3>Konsep Inti Modul 4</h3>
+        <ul class="clean">
+          <li><strong>Forward Kinematics (FK):</strong> Rig adalah tree transformasi lokal. Sudut global bone <code>i</code> adalah akumulasi sudut lokal dari root ke leaf: <code>&theta;_global = &Sigma;&theta;_local</code>.</li>
+          <li><strong>Inverse Kinematics (IK 2-Bone):</strong> Solusi analitik lewat aturan cosinus: <code>cos(&theta;2) = (d^2 - l1^2 - l2^2)/(2 l1 l2)</code>. Wajib cek reachability <code>|l1-l2| &le; d &le; l1+l2</code> (tolak target mustahil, jangan clamp diam-diam).</li>
+          <li><strong>Spline Catmull-Rom:</strong> Melewati tepat setiap titik kontrol (<code>P1 &rarr; P2</code> dengan tangen dari <code>P0, P3</code>) untuk jalur kamera fly-through yang mulus.</li>
+          <li><strong>Euler vs Quaternion:</strong> Euler 3-sudut (<code>Rz Ry Rx</code>) mengalami <strong>gimbal lock</strong> pada <code>yaw=90°</code> (hilang 1 DOF). Quaternion <code>||q||=1</code> + <strong>Slerp</strong> menginterpolasi rotasi pada kecepatan sudut konstan tanpa singularitas.</li>
+          <li><strong>Foot-Sliding:</strong> Terjadi bila kecepatan root motion tidak cocok dengan <code>stride_per_cycle &times; cycle_rate</code> animasi.</li>
+        </ul>
+      </div>
+      <div class="widget-box">
+        <h3>Simulator Interaktif: 2-Bone IK Solver (l<sub>1</sub>=3, l<sub>2</sub>=2)</h3>
+        <div class="widget-row">
+          <span style="font-size:0.8rem;color:var(--text-muted);">Klik atau geser di kanvas untuk menempatkan target tangan:</span>
+          <label><input type="checkbox" id="m4-elbow-down"> Siku-Bawah (-&theta;<sub>2</sub>)</label>
+        </div>
+        <canvas id="m4-canvas" class="sim-canvas" width="380" height="230"></canvas>
+        <div id="m4-ik-out" style="font-size:0.81rem;font-family:var(--font-mono);text-align:center;"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 9: MODUL 4 - 3 TAB INTERAKTIF -->
+  <section class="slide" data-title="Modul 4: Studi Pendahuluan, Praktikum & Rubrik">
+    <div class="slide-kicker">Modul 4 • Rincian Tugas &amp; Penilaian</div>
+    <h2>Modul 4 — Panduan Eksekusi &amp; Rubrik</h2>
+    <div class="tabs" data-tabgroup="m4">
+      <button class="tab-btn active" onclick="switchTab('m4',0,this)">1. Studi Pendahuluan</button>
+      <button class="tab-btn" onclick="switchTab('m4',1,this)">2. Praktikum (Lab 1–3)</button>
+      <button class="tab-btn" onclick="switchTab('m4',2,this)">3. Laporan Analisis &amp; Rubrik</button>
+    </div>
+    <div class="card">
+      <div class="tab-panel active" data-tab="m4-0">
+        <h3>Tugas Pra-Modul (Min. 4 Halaman, Spasi 1.5)</h3>
+        <ul class="clean">
+          <li><strong>Q1 (FK):</strong> Akumulasi sudut lokal rantai 2-bone, hitung manual panjang 3 &amp; 2 sudut <code>30°, 60°</code> &rarr; siku <code>(2.598, 1.500)</code>, tangan <code>(2.598, 3.500)</code>, alasan rig simpan transformasi lokal.</li>
+          <li><strong>Q2 (IK):</strong> Kondisi reachability <code>|l1-l2| &le; d &le; l1+l2</code>, turunan aturan cosinus untuk <code>&theta;2</code>, solver iteratif (CCD/FABRIK) untuk &gt;2 bone.</li>
+          <li><strong>Q3 (Spline &amp; Rotasi):</strong> Jaminan Catmull-Rom vs piecewise-linear, matriks <code>Rz Ry Rx</code> &amp; sumbu gimbal lock <code>90°</code>, norm quaternion &amp; drift, mengapa slerp berkecepatan sudut konstan.</li>
+          <li><strong>Q4 (Insiden Nyata):</strong> Gimbal lock Apollo 11 (Juli 1969 — Mindell 2008, Collins 1974) &amp; glitch foot-sliding/animasi <em>Cyberpunk 2077</em> (Des 2020 / Jan 2021).</li>
+          <li><strong>Q5 (Game Loop):</strong> Alur <code>input &rarr; update (fisika, animasi, AI) &rarr; render &rarr; present</code>; tandai lokasi FK &amp; renderer Modul 3.</li>
+        </ul>
+      </div>
+      <div class="tab-panel" data-tab="m4-1">
+        <h3>Checklist Praktikum (`code/Module4/`)</h3>
+        <ul class="clean">
+          <li><strong>Lab 1:</strong> Ukur rantai &ge;2 bone nyata sendiri, hitung FK manual &amp; cocokkan dengan <code>fk.py</code>, baca dokumentasi Godot <code>Skeleton3D</code>/<code>SkeletonIK3D</code>, refleksi kasus Q4.</li>
+          <li><strong>Lab 2:</strong> Python stdlib: <code>fk.py</code> (perluas 3-bone), <code>ik.py</code> (target (4,1) &rarr; error &lt; 10<sup>-15</sup>), <code>spline.py</code> (4+ titik sendiri), <code>quaternion.py</code> (slerp 36° + cari sumbu lock urutan alternatif mis. <code>Rx Rz Ry</code>). Diagnosis &amp; perbaiki <code>foot_slide_bug.py</code> (celah 2.50 m &rarr; 0.00 m). Verifikasi di <code>godot_project/</code>.</li>
+          <li><strong>Lab 3 (Gerbang PREDICTION.md):</strong> Rig/impor aset bebas/CC0 (catat lisensi), rakit tur Pusaka3D di Godot 4. Prediksi tertulis orientasi gagal Euler vs quaternion sebelum pengujian. Ekspor build HTML5 Web / Desktop &amp; cek clone bersih.</li>
+        </ul>
+        <pre style="margin-top:10px;">python fk.py && python ik.py && python spline.py && python quaternion.py && python foot_slide_bug.py && python tests.py</pre>
+      </div>
+      <div class="tab-panel" data-tab="m4-2">
+        <h3>Laporan Analisis (A1–A5), Viva &amp; Rubrik Resmi</h3>
+        <p style="font-size:0.84rem;color:var(--text-muted);margin-bottom:8px;">
+          Sertakan: FK manual rantai sendiri (&ge;3 desimal), E1–E4 + rantai 3-bone + bukti gimbal lock urutan alternatif, rumus perbaikan foot-slide (celah = 0.00 m), rekonsiliasi prediksi Euler vs quaternion di Godot + &ge;2 keterbatasan, &amp; build/link ekspor.
+        </p>
+        <table>
+          <thead><tr><th>Kriteria Penilaian Modul 4 (Skor 1–4)</th><th>Bobot</th></tr></thead>
+          <tbody>
+            <tr><td>Penerapan animasi / kinematika (FK, IK, spline, quaternion)</td><td><strong>25%</strong></td></tr>
+            <tr><td>Pembangunan game di engine (Godot 4 / Unreal)</td><td><strong>30%</strong></td></tr>
+            <tr><td>Pemanfaatan aset 3D (bebas / CC0 / AI dengan lisensi tercatat)</td><td><strong>20%</strong></td></tr>
+            <tr><td>Kualitas kode / scene &amp; interpretasi</td><td><strong>15%</strong></td></tr>
+            <tr><td>Ketepatan waktu</td><td><strong>10%</strong></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 10: STRUKTUR GITHUB ORG & CHECKLIST PROGRES -->
+  <section class="slide" data-title="Struktur GitHub Organization & Checklist Progres">
+    <div class="slide-kicker">Workspace Antigravity &amp; GitHub Pages (main /docs)</div>
+    <h2>Struktur Repositori &amp; Pelacak Progres Modul 1–4</h2>
+    <div class="grid-2">
+      <div class="card">
+        <h3>Struktur Baku &amp; Aturan Anti-404</h3>
+        <pre>grafika-komputer/
+├── .github/profile/README.md
+├── .agent/
+│   ├── rules/grafika-guardrails.md
+│   └── workflows/run-module.md
+├── AGENTS.md &amp; PROMPT.md &amp; README.md
+├── materials/zip/   (PDF + starter ZIP)
+├── code/            (Module1 .. Module4)
+├── modul-1-representasi-digital-warna-memori/
+├── modul-2-rendering-pipeline-primitif-2d/
+├── modul-3-transformasi-3d-proyeksi-realtime/
+├── modul-4-animasi-kinematika-game-engine/
+└── docs/
+    ├── index.html   (Portal ini)
+    └── presentasi-modul-1..4.html (Mirror)</pre>
+        <p style="font-size:0.82rem;color:var(--text-muted);margin-top:10px;line-height:1.5;">
+          <strong>Tautan Presentasi Per Modul (Anti-404):</strong> Setelah tiap modul selesai di Antigravity, salin ke <code>docs/</code> dan buka lewat:
+          <a class="ext-link" href="./presentasi-modul-1.html">M1</a> &bull;
+          <a class="ext-link" href="./presentasi-modul-2.html">M2</a> &bull;
+          <a class="ext-link" href="./presentasi-modul-3.html">M3</a> &bull;
+          <a class="ext-link" href="./presentasi-modul-4.html">M4</a>
+        </p>
+      </div>
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+          <h3 style="margin:0;">Checklist Progres (Auto-Save)</h3>
+          <span id="prog-pct" class="tag green" style="margin:0;">0% Selesai</span>
+        </div>
+        <div id="checklist-container"></div>
+        <button class="icon-btn" style="margin-top:8px;" onclick="resetChecklist()">↺ Reset Checklist</button>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div id="slide-counter">Slide 1 / 11 — Beranda</div>
+  <div class="nav-btns">
+    <button class="btn-primary" id="btn-prev" onclick="prevSlide()">&larr; Sebelumnya</button>
+    <button class="btn-primary" id="btn-next" onclick="nextSlide()">Berikutnya &rarr;</button>
+  </div>
+</footer>
+
+<!-- GRID OVERVIEW MODAL -->
+<div id="overview-modal" onclick="if(event.target===this) toggleOverview(false)">
+  <div style="max-width:1100px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;">
+    <h2 style="color:#fff;margin:0;">Grid Overview — Pilih Slide</h2>
+    <button class="icon-btn" onclick="toggleOverview(false)">✕ Tutup (Esc)</button>
+  </div>
+  <div class="overview-grid" id="overview-grid"></div>
+</div>
+
+<script>
+  // ====== DECK NAVIGATION ======
+  const slides = Array.from(document.querySelectorAll('.slide'));
+  const pills = Array.from(document.querySelectorAll('.pill'));
+  let current = 0;
+
+  function updateUI() {
+    slides.forEach((s, i) => s.classList.toggle('active', i === current));
+    const pct = ((current + 1) / slides.length) * 100;
+    document.getElementById('progress-fill').style.width = pct + '%';
+    const title = slides[current].dataset.title || '';
+    document.getElementById('slide-counter').textContent = `Slide ${current + 1} / ${slides.length} — ${title}`;
+    document.getElementById('btn-prev').disabled = current === 0;
+    document.getElementById('btn-next').disabled = current === slides.length - 1;
+
+    pills.forEach(p => {
+      const target = Number(p.dataset.goto);
+      let isActive = (target === current);
+      if (target === 2 && (current === 2 || current === 3)) isActive = true;
+      if (target === 4 && (current === 4 || current === 5)) isActive = true;
+      if (target === 6 && (current === 6 || current === 7)) isActive = true;
+      if (target === 8 && (current === 8 || current === 9)) isActive = true;
+      p.classList.toggle('active', isActive);
+    });
+
+    document.querySelector('main').scrollTop = 0;
+    if (current === 4) drawM2();
+    if (current === 6) drawM3();
+    if (current === 8) drawM4();
+  }
+
+  function goTo(idx) {
+    current = Math.max(0, Math.min(slides.length - 1, idx));
+    updateUI();
+    toggleOverview(false);
+  }
+  function nextSlide() { if (current < slides.length - 1) goTo(current + 1); }
+  function prevSlide() { if (current > 0) goTo(current - 1); }
+
+  pills.forEach(p => p.addEventListener('click', () => goTo(Number(p.dataset.goto))));
+
+  // Theme & Fullscreen
+  function toggleTheme() {
+    const html = document.documentElement;
+    const next = html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    html.setAttribute('data-theme', next);
+    localStorage.setItem('gk_theme', next);
+  }
+  const savedTheme = localStorage.getItem('gk_theme');
+  if (savedTheme) document.documentElement.setAttribute('data-theme', savedTheme);
+  document.getElementById('btn-theme').addEventListener('click', toggleTheme);
+
+  function toggleFullscreen() {
+    if (!document.fullscreenElement) document.documentElement.requestFullscreen?.();
+    else document.exitFullscreen?.();
+  }
+  document.getElementById('btn-fs').addEventListener('click', toggleFullscreen);
+
+  // Overview Modal
+  function toggleOverview(force) {
+    const modal = document.getElementById('overview-modal');
+    const open = typeof force === 'boolean' ? force : !modal.classList.contains('open');
+    modal.classList.toggle('open', open);
+    if (open) {
+      const grid = document.getElementById('overview-grid');
+      grid.innerHTML = '';
+      slides.forEach((s, i) => {
+        const div = document.createElement('div');
+        div.className = 'ov-card' + (i === current ? ' current' : '');
+        div.innerHTML = `<div class="ov-num">SLIDE ${i + 1}</div><div class="ov-title">${s.dataset.title}</div>`;
+        div.onclick = () => goTo(i);
+        grid.appendChild(div);
+      });
+    }
+  }
+  document.getElementById('btn-grid').addEventListener('click', () => toggleOverview());
+
+  // Keyboard shortcuts
+  document.addEventListener('keydown', (e) => {
+    if (['INPUT', 'SELECT', 'TEXTAREA'].includes(e.target.tagName)) return;
+    if (e.key === 'ArrowRight') nextSlide();
+    else if (e.key === 'ArrowLeft') prevSlide();
+    else if (e.key.toLowerCase() === 't') toggleTheme();
+    else if (e.key.toLowerCase() === 'f') toggleFullscreen();
+    else if (e.key.toLowerCase() === 'g') toggleOverview();
+    else if (e.key === 'Escape') toggleOverview(false);
+  });
+
+  // Tabs
+  function switchTab(group, idx, btn) {
+    const btns = btn.parentElement.querySelectorAll('.tab-btn');
+    btns.forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    const panels = btn.parentElement.nextElementSibling.querySelectorAll('.tab-panel');
+    panels.forEach((p, i) => p.classList.toggle('active', i === idx));
+  }
+
+  // ====== WIDGET MODUL 1: sRGB vs LINEAR + VRAM ======
+  function srgbToLin(c) { return c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4); }
+  function linToSrgb(l) {
+    l = Math.max(0, Math.min(1, l));
+    return l <= 0.0031308 ? 12.92 * l : 1.055 * Math.pow(l, 1 / 2.4) - 0.055;
+  }
+  function updateM1() {
+    const ca = Number(document.getElementById('m1-ca').value);
+    const cb = Number(document.getElementById('m1-cb').value);
+    const al = Number(document.getElementById('m1-al').value) / 100;
+    document.getElementById('m1-ca-val').textContent = ca;
+    document.getElementById('m1-cb-val').textContent = cb;
+    document.getElementById('m1-al-val').textContent = al.toFixed(2);
+
+    const naive = Math.round(ca * al + cb * (1 - al));
+    const linA = srgbToLin(ca / 255), linB = srgbToLin(cb / 255);
+    const linMix = linA * al + linB * (1 - al);
+    const corr = Math.round(linToSrgb(linMix) * 255);
+
+    const swN = document.getElementById('m1-sw-naive');
+    const swL = document.getElementById('m1-sw-lin');
+    swN.style.background = `rgb(${naive},${naive},${naive})`;
+    swN.style.color = naive > 135 ? '#000' : '#fff';
+    swN.textContent = `Naif sRGB: kode ${naive}`;
+    swL.style.background = `rgb(${corr},${corr},${corr})`;
+    swL.style.color = corr > 135 ? '#000' : '#fff';
+    swL.textContent = `Benar Linear: kode ${corr}`;
+    document.getElementById('m1-gamma-diff').textContent =
+      `Selisih error gamma: ${corr - naive} kode (naif lebih gelap di midtone!)`;
+
+    const res = Number(document.getElementById('m1-res').value);
+    const cnt = Number(document.getElementById('m1-cnt').value);
+    document.getElementById('m1-cnt-val').textContent = cnt;
+    const baseMiB = (res * res * 4) / (1024 * 1024);
+    const mipMiB = baseMiB * (4 / 3);
+    const totalGiB = (mipMiB * cnt) / 1024;
+    const status = totalGiB > 8
+      ? `<span style="color:var(--danger);font-weight:700;">MELEBIHI VRAM 8 GiB! (Butuh kompresi BCn/ASTC)</span>`
+      : `<span style="color:var(--accent-3);font-weight:700;">Muat di VRAM 8 GiB (${((totalGiB/8)*100).toFixed(1)}%)</span>`;
+    document.getElementById('m1-vram-out').innerHTML =
+      `1 Atlas RGBA8: <strong>${baseMiB.toFixed(1)} MiB</strong> | +Mip (4/3): <strong>${mipMiB.toFixed(2)} MiB</strong><br>` +
+      `Total ${cnt} Atlas: <strong>${totalGiB.toFixed(2)} GiB</strong> &rarr; ${status}`;
+  }
+  ['m1-ca','m1-cb','m1-al','m1-res','m1-cnt'].forEach(id =>
+    document.getElementById(id).addEventListener('input', updateM1)
+  );
+  updateM1();
+
+  // ====== WIDGET MODUL 2: SHARED EDGE & TOP-LEFT RULE ======
+  function drawM2() {
+    const cv = document.getElementById('m2-canvas');
+    const ctx = cv.getContext('2d');
+    const mode = document.getElementById('m2-mode').value;
+    ctx.clearRect(0, 0, cv.width, cv.height);
+    const cols = 10, rows = 8, cell = 28;
+    const ox = (cv.width - cols * cell) / 2, oy = (cv.height - rows * cell) / 2;
+
+    const edge = (ax, ay, bx, by, px, py) => (bx - ax) * (py - ay) - (by - ay) * (px - ax);
+    const tlBias = (ax, ay, bx, by) => {
+      const dx = bx - ax, dy = by - ay;
+      return ((dy === 0 && dx < 0) || dy > 0) ? 0 : -1;
+    };
+    // Quad from (2,1) to (8,7): 6x6 split along diagonal (2,1)->(8,7)
+    const tris = [
+      [[2,1],[8,1],[8,7]],
+      [[2,1],[8,7],[2,7]]
+    ];
+    let once = 0, twice = 0, gaps = 0;
+
+    for (let y = 0; y < rows; y++) {
+      for (let x = 0; x < cols; x++) {
+        const px = x + 0.5, py = y + 0.5;
+        let hits = 0;
+        tris.forEach(([A, B, C]) => {
+          let e0 = edge(B[0], B[1], C[0], C[1], px, py);
+          let e1 = edge(C[0], C[1], A[0], A[1], px, py);
+          let e2 = edge(A[0], A[1], B[0], B[1], px, py);
+          if (mode === 'topleft') {
+            e0 += tlBias(B[0], B[1], C[0], C[1]);
+            e1 += tlBias(C[0], C[1], A[0], A[1]);
+            e2 += tlBias(A[0], A[1], B[0], B[1]);
+            if (e0 >= 0 && e1 >= 0 && e2 >= 0) hits++;
+          } else if (mode === 'ge') {
+            if (e0 >= 0 && e1 >= 0 && e2 >= 0) hits++;
+          } else {
+            if (e0 > 0 && e1 > 0 && e2 > 0) hits++;
+          }
+        });
+        const inQuad = (x >= 2 && x < 8 && y >= 1 && y < 7);
+        if (hits === 1) once++;
+        else if (hits >= 2) twice++;
+        else if (inQuad && hits === 0) gaps++;
+
+        ctx.fillStyle = hits === 1 ? '#0284c7' : hits >= 2 ? '#f87171' : (inQuad ? '#fbbf24' : '#111827');
+        ctx.fillRect(ox + x * cell, oy + y * cell, cell - 1, cell - 1);
+        // Sample centre dot
+        ctx.fillStyle = 'rgba(255,255,255,0.65)';
+        ctx.beginPath();
+        ctx.arc(ox + (x + 0.5) * cell, oy + (y + 0.5) * cell, 2.2, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+    // Draw diagonal shared edge
+    ctx.strokeStyle = '#34d399'; ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(ox + 2 * cell, oy + 1 * cell);
+    ctx.lineTo(ox + 8 * cell, oy + 7 * cell);
+    ctx.stroke();
+
+    document.getElementById('m2-stats').innerHTML =
+      `Coverage Quad 6&times;6 (36 px): <span style="color:var(--accent-3)">once=${once}</span> | ` +
+      `<span style="color:var(--danger)">twice=${twice}</span> | ` +
+      `<span style="color:var(--warn)">gaps=${gaps}</span>`;
+  }
+  document.getElementById('m2-mode').addEventListener('change', drawM2);
+
+  // ====== WIDGET MODUL 3: 3D MVP TEMPLE WIREFRAME & DEPTH ======
+  function drawM3() {
+    const cv = document.getElementById('m3-canvas');
+    const ctx = cv.getContext('2d');
+    const yawDeg = Number(document.getElementById('m3-yaw').value);
+    const fovDeg = Number(document.getElementById('m3-fov').value);
+    const nearVal = Number(document.getElementById('m3-near').value) / 10;
+    document.getElementById('m3-yaw-val').textContent = yawDeg + '°';
+    document.getElementById('m3-fov-val').textContent = fovDeg + '°';
+    document.getElementById('m3-near-val').textContent = nearVal.toFixed(1);
+
+    ctx.clearRect(0, 0, cv.width, cv.height);
+    // Build 3-tier tiered temple (Pusaka3D blockout)
+    const boxes = [
+      { w: 2.2, h: 0.6, d: 2.2, y0: -1.1 },
+      { w: 1.4, h: 0.9, d: 1.4, y0: -0.5 },
+      { w: 0.7, h: 0.9, d: 0.7, y0: 0.4 }
+    ];
+    const yaw = yawDeg * Math.PI / 180;
+    const pitch = 20 * Math.PI / 180;
+    const cy = Math.cos(yaw), sy = Math.sin(yaw);
+    const cp = Math.cos(pitch), sp = Math.sin(pitch);
+    const f = 1 / Math.tan((fovDeg * Math.PI / 180) / 2);
+    const aspect = cv.width / cv.height;
+
+    function proj(v) {
+      // Ry then Rx then translate camera z = -5.5
+      let x1 = cy * v[0] + sy * v[2];
+      let z1 = -sy * v[0] + cy * v[2];
+      let y1 = v[1];
+      let y2 = cp * y1 - sp * z1;
+      let z2 = sp * y1 + cp * z1 - 5.2;
+      let w = -z2;
+      if (w <= nearVal) return null;
+      let nx = (f / aspect) * x1 / w;
+      let ny = f * y2 / w;
+      return [(nx * 0.5 + 0.5) * cv.width, (1 - (ny * 0.5 + 0.5)) * cv.height];
+    }
+
+    const edges = [[0,1],[1,2],[2,3],[3,0],[4,5],[5,6],[6,7],[7,4],[0,4],[1,5],[2,6],[3,7]];
+    const colors = ['#38bdf8', '#818cf8', '#34d399'];
+    boxes.forEach((b, bi) => {
+      const hw = b.w / 2, hd = b.d / 2, y0 = b.y0, y1 = b.y0 + b.h;
+      const pts = [
+        [-hw,y0,-hd],[hw,y0,-hd],[hw,y0,hd],[-hw,y0,hd],
+        [-hw,y1,-hd],[hw,y1,-hd],[hw,y1,hd],[-hw,y1,hd]
+      ].map(proj);
+      ctx.strokeStyle = colors[bi]; ctx.lineWidth = 2;
+      edges.forEach(([i, j]) => {
+        if (pts[i] && pts[j]) {
+          ctx.beginPath(); ctx.moveTo(pts[i][0], pts[i][1]); ctx.lineTo(pts[j][0], pts[j][1]); ctx.stroke();
+        }
+      });
+    });
+
+    const farVal = 100;
+    const zMid = 3.0;
+    const A = (farVal + nearVal) / (nearVal - farVal);
+    const B = (2 * farVal * nearVal) / (nearVal - farVal);
+    const ndcZ = (A * (-zMid) + B) / zMid;
+    const fracUsed = ((ndcZ + 1) / 2 * 100).toFixed(1);
+    document.getElementById('m3-depth-info').innerHTML =
+      `Far=${farVal}, Near=${nearVal.toFixed(1)} &rarr; Pada jarak z=3m, NDC z = <strong>${ndcZ.toFixed(3)}</strong> (${fracUsed}% rentang depth sudah terpakai!)`;
+  }
+  ['m3-yaw','m3-fov','m3-near'].forEach(id =>
+    document.getElementById(id).addEventListener('input', drawM3)
+  );
+
+  // ====== WIDGET MODUL 4: 2-BONE IK SOLVER ======
+  let m4Target = { x: 4.0, y: 1.0 };
+  function drawM4() {
+    const cv = document.getElementById('m4-canvas');
+    const ctx = cv.getContext('2d');
+    const elbowDown = document.getElementById('m4-elbow-down').checked;
+    ctx.clearRect(0, 0, cv.width, cv.height);
+
+    const l1 = 3.0, l2 = 2.0, scale = 30;
+    const ox = 110, oy = 175;
+    const toPx = (x, y) => [ox + x * scale, oy - y * scale];
+
+    // Grid & Reachability Annulus
+    ctx.strokeStyle = 'rgba(56,189,248,0.22)'; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.arc(ox, oy, (l1 + l2) * scale, 0, Math.PI * 2); ctx.stroke();
+    ctx.strokeStyle = 'rgba(248,113,113,0.28)';
+    ctx.beginPath(); ctx.arc(ox, oy, Math.abs(l1 - l2) * scale, 0, Math.PI * 2); ctx.stroke();
+
+    // Axes
+    ctx.strokeStyle = 'rgba(255,255,255,0.15)';
+    ctx.beginPath(); ctx.moveTo(0, oy); ctx.lineTo(cv.width, oy); ctx.moveTo(ox, 0); ctx.lineTo(ox, cv.height); ctx.stroke();
+
+    const tx = m4Target.x, ty = m4Target.y;
+    const d = Math.hypot(tx, ty);
+    const out = document.getElementById('m4-ik-out');
+
+    // Target marker
+    const [tpx, tpy] = toPx(tx, ty);
+    ctx.fillStyle = '#fbbf24';
+    ctx.beginPath(); ctx.arc(tpx, tpy, 5.5, 0, Math.PI * 2); ctx.fill();
+
+    if (d < Math.abs(l1 - l2) || d > l1 + l2) {
+      out.innerHTML = `<span style="color:var(--danger);">UnreachableTarget! d=${d.toFixed(2)} di luar [${Math.abs(l1-l2)}, ${l1+l2}]</span>`;
+      return;
+    }
+
+    const cosT2 = (d * d - l1 * l1 - l2 * l2) / (2 * l1 * l2);
+    const t2 = (elbowDown ? -1 : 1) * Math.acos(Math.max(-1, Math.min(1, cosT2)));
+    const t1 = Math.atan2(ty, tx) - Math.atan2(l2 * Math.sin(t2), l1 + l2 * Math.cos(t2));
+
+    const ex = l1 * Math.cos(t1), ey = l1 * Math.sin(t1);
+    const hx = ex + l2 * Math.cos(t1 + t2), hy = ey + l2 * Math.sin(t1 + t2);
+
+    const [p0x, p0y] = toPx(0, 0);
+    const [p1x, p1y] = toPx(ex, ey);
+    const [p2x, p2y] = toPx(hx, hy);
+
+    ctx.lineWidth = 5; ctx.lineCap = 'round';
+    ctx.strokeStyle = '#38bdf8';
+    ctx.beginPath(); ctx.moveTo(p0x, p0y); ctx.lineTo(p1x, p1y); ctx.stroke();
+    ctx.strokeStyle = '#34d399';
+    ctx.beginPath(); ctx.moveTo(p1x, p1y); ctx.lineTo(p2x, p2y); ctx.stroke();
+
+    [[p0x,p0y,'#fff'],[p1x,p1y,'#818cf8'],[p2x,p2y,'#34d399']].forEach(([x,y,c]) => {
+      ctx.fillStyle = c; ctx.beginPath(); ctx.arc(x, y, 4.5, 0, Math.PI * 2); ctx.fill();
+    });
+
+    const deg = r => (r * 180 / Math.PI).toFixed(2);
+    out.innerHTML = `Target=(${tx.toFixed(2)}, ${ty.toFixed(2)}) | &theta;1=${deg(t1)}° | &theta;2=${deg(t2)}° | FK=(${hx.toFixed(2)}, ${hy.toFixed(2)})`;
+  }
+  const m4cv = document.getElementById('m4-canvas');
+  let m4Drag = false;
+  function setM4FromEvt(e) {
+    const rect = m4cv.getBoundingClientRect();
+    const sx = (e.clientX - rect.left) * (m4cv.width / rect.width);
+    const sy = (e.clientY - rect.top) * (m4cv.height / rect.height);
+    m4Target = { x: (sx - 110) / 30, y: (175 - sy) / 30 };
+    drawM4();
+  }
+  m4cv.addEventListener('mousedown', e => { m4Drag = true; setM4FromEvt(e); });
+  window.addEventListener('mouseup', () => m4Drag = false);
+  m4cv.addEventListener('mousemove', e => { if (m4Drag) setM4FromEvt(e); });
+  document.getElementById('m4-elbow-down').addEventListener('change', drawM4);
+
+  // ====== CHECKLIST LOCALSTORAGE ======
+  const mods = [
+    { id: 'm1', name: 'Modul 1: Representasi Digital & Warna' },
+    { id: 'm2', name: 'Modul 2: Rendering Pipeline & Primitif 2D' },
+    { id: 'm3', name: 'Modul 3: Transformasi 3D & Real-Time' },
+    { id: 'm4', name: 'Modul 4: Animasi, Kinematika & Godot 4' }
+  ];
+  const stages = ['1. Studi Pendahuluan', '2. Praktikum + Figures', '3. Laporan Analisis', '4. PPT HTML (docs/)'];
+  let state = JSON.parse(localStorage.getItem('gk_progress_v1') || '{}');
+
+  function renderChecklist() {
+    const cont = document.getElementById('checklist-container');
+    cont.innerHTML = '';
+    let total = 0, done = 0;
+    mods.forEach(m => {
+      const grp = document.createElement('div');
+      grp.className = 'check-group';
+      grp.innerHTML = `<strong style="font-size:0.84rem;color:var(--accent);">${m.name}</strong>`;
+      const row = document.createElement('div');
+      row.style.display = 'grid';
+      row.style.gridTemplateColumns = 'repeat(auto-fit, minmax(150px, 1fr))';
+      row.style.gap = '4px';
+      stages.forEach((st, si) => {
+        total++;
+        const key = `${m.id}_s${si}`;
+        const checked = !!state[key];
+        if (checked) done++;
+        const lbl = document.createElement('label');
+        lbl.className = 'check-item';
+        lbl.innerHTML = `<input type="checkbox" ${checked ? 'checked' : ''}><span>${st}</span>`;
+        lbl.querySelector('input').addEventListener('change', (e) => {
+          state[key] = e.target.checked;
+          localStorage.setItem('gk_progress_v1', JSON.stringify(state));
+          renderChecklist();
+        });
+        row.appendChild(lbl);
+      });
+      grp.appendChild(row);
+      cont.appendChild(grp);
+    });
+    document.getElementById('prog-pct').textContent = `${Math.round((done / total) * 100)}% Selesai (${done}/${total})`;
+  }
+  function resetChecklist() {
+    state = {};
+    localStorage.removeItem('gk_progress_v1');
+    renderChecklist();
+  }
+  renderChecklist();
+  updateUI();
+</script>
+</body>
+</html>
