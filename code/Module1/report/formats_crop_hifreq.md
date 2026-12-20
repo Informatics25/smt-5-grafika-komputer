@@ -10,3 +10,4 @@ decoded original = 49,152 bytes
 | WebP q92 | 12,408 | 3.96x | 31.5 dB |
 | JPG q75 | 7,994 | 6.15x | 26.9 dB |
 | JPG q40 | 5,628 | 8.73x | 22.1 dB |
+| AVIF q40 | 3,208 | 15.32x | 27.3 dB |
