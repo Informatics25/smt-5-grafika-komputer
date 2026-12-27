@@ -17,14 +17,15 @@ grafika-komputer/
 ├── PROMPT.md
 ├── README.md
 ├── materials/zip/                          # PDF modul & arsip starter code ZIP
-├── code/                                   # Hasil ekstrak starter code: Module1..Module4
+├── code/                                   # Hasil ekstrak starter code: Module1..Module5
 ├── modul-1-representasi-digital-warna-memori/
 ├── modul-2-rendering-pipeline-primitif-2d/
 ├── modul-3-transformasi-3d-proyeksi-realtime/
 ├── modul-4-animasi-kinematika-game-engine/
+├── modul-5-grafika-ai-nerf-world-model-ar/
 └── docs/
     ├── index.html                          # Portal utama GitHub Pages (main /docs)
-    └── presentasi-modul-1..4.html          # Cermin wajib presentasi tiap modul
+    └── presentasi-modul-1..5.html          # Cermin wajib presentasi tiap modul
 ```
 
 ---
@@ -37,6 +38,7 @@ grafika-komputer/
 | **2** | `code/Module2/` | Node.js (JS ESM `.mjs` polos), Three.js (WebGL) | `npm install` &rarr; `node tests.mjs` (atau `npm test`) &rarr; `node draw_plan.mjs -w 800 -h 600` &rarr; `node bench.mjs` &rarr; `npx serve web` |
 | **3** | `code/Module3/` | Python, NumPy, Pillow, Three.js (WebGL) | `pip install -r requirements.txt` &rarr; `python make_model.py` &rarr; `python tests.py` &rarr; `python worked_example.py` &rarr; `npx serve web` |
 | **4** | `code/Module4/` | Python (stdlib only untuk kinematika), Godot 4.2+ (GDScript) | `python tests.py` &rarr; `python fk.py` / `ik.py` / `spline.py` / `quaternion.py` / `foot_slide_bug.py` &rarr; buka `godot_project/project.godot` |
+| **5** | `code/Module5/` | Python, NumPy (from-scratch differentiable volume renderer), `pygltflib`, `<model-viewer>` / WebXR (HTML/JS), Playwright (opsional) | `pip install -r requirements.txt` &rarr; `python tests.py` &rarr; `python capture.py` &rarr; `python fit_nerf_toy.py` &rarr; `python nerf_bug.py` &rarr; `python ar_app/make_temple_glb.py` &rarr; `python ar_app/verify_ar_app.py` |
 
 ---
 
@@ -54,4 +56,4 @@ grafika-komputer/
    - Di `docs/index.html`, tautan ke presentasi modul **WAJIB** menggunakan path relatif `./presentasi-modul-N.html`. **DILARANG** menggunakan `../modul-...` karena GitHub Pages hanya melayani direktori `/docs`.
 5. **Kontrol Git Manual & Gerbang STOP `PREDICTION.md`:**
    - Agent **DILARANG** menjalankan `git commit` atau `git push` secara otomatis. Serahkan eksekusi commit/push sepenuhnya kepada pengguna.
-   - Karena Modul 1, 2, 3, dan 4 semuanya memiliki `PREDICTION.md` (prediksi format/benchmark/Euler-vs-Quaternion & diagnosis pra-perbaikan), agent **WAJIB BERHENTI (STOP)** tepat setelah menulis `PREDICTION.md` dan **sebelum** menjalankan eksperimen/benchmark/perbaikan bug, agar pengguna dapat me-review dan meng-commit `PREDICTION.md` terlebih dahulu sebagai bukti integritas ilmiah.
+   - Karena Modul 1, 2, 3, 4, dan 5 semuanya memiliki `PREDICTION.md` (prediksi format/benchmark/Euler-vs-Quaternion/oklusi AR & diagnosis pra-perbaikan), agent **WAJIB BERHENTI (STOP)** tepat setelah menulis `PREDICTION.md` dan **sebelum** menjalankan eksperimen/benchmark/perbaikan bug, agar pengguna dapat me-review dan meng-commit `PREDICTION.md` terlebih dahulu sebagai bukti integritas ilmiah.

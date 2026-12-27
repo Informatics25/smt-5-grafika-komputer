@@ -5,10 +5,21 @@ Repositori kerja, dokumentasi praktikum, kode *from-scratch*, dan portal present
 ## Ringkasan Mata Kuliah & Proyek Pusaka3D
 
 Mata kuliah ini membawa satu subjek warisan budaya pilihan Anda (fallback resmi: candi bergaya Prambanan) melewati seluruh lapisan grafika komputer modern:
-1. **Modul 1:** Representasi Digital, Warna & Memori (`Python + NumPy + Pillow`)
-2. **Modul 2:** Rendering Pipeline & Primitif 2D (`Node.js + Three.js`)
-3. **Modul 3 (UTS):** Transformasi 3D, Proyeksi, Texture & Real-Time Rendering (`NumPy + WebGL/Three.js`)
-4. **Modul 4:** Animasi, Kinematika & Game Engine (`Python Stdlib + Godot 4`)
+1. **Modul 1:** [Representasi Digital, Warna & Memori](./modul-1-representasi-digital-warna-memori/README.md) (`Python + NumPy + Pillow`)
+2. **Modul 2:** [Rendering Pipeline & Primitif 2D](./modul-2-rendering-pipeline-primitif-2d/README.md) (`Node.js + Three.js`)
+3. **Modul 3 (UTS):** [Transformasi 3D, Proyeksi, Texture & Real-Time Rendering](./modul-3-transformasi-3d-proyeksi-realtime/README.md) (`NumPy + WebGL/Three.js`)
+4. **Modul 4:** [Animasi, Kinematika & Game Engine](./modul-4-animasi-kinematika-game-engine/README.md) (`Python Stdlib + Godot 4`)
+5. **Modul 5:** [Grafika AI: NeRF, World Model & Augmented Reality](./modul-5-grafika-ai-nerf-world-model-ar/README.md) (`Python + NumPy + pygltflib + <model-viewer>/WebXR`)
+
+## Ringkasan Hasil Pengukuran Nyata & Bukti Visual (Terverifikasi `2026-12-21`)
+
+| Modul | Verifikasi Test | Metrik Nyata Utama | Laporan & Bukti Visual | Presentasi HTML (`docs/`) |
+| :---: | :---: | :--- | :--- | :---: |
+| **1** | `tests.py` **PASS (10/10)** | Gamma bug: `mean diff 20.2`, `max 42`, `PSNR 21.5 dB`, `SSIM 0.962`; Pillow `Image.BOX` vs naive `51.11 dB`; `AVIF q40` terkecil (`367 B` halus / `3,208 B` relief) | [Laporan M1](./modul-1-representasi-digital-warna-memori/03-laporan-analisis.md) &bull; [Figures](./modul-1-representasi-digital-warna-memori/figures/relief_triptych.png) | [presentasi-modul-1.html](./docs/presentasi-modul-1.html) |
+| **2** | `tests.mjs` **PASS (10/10)** | Referensi fill `144/144` (`PSNR inf`); Top-Left `once=36, twice=0, gaps=0`; `bench.mjs`: Forward `0.779 ms` vs Backward `278.540 ms` (`357.7×` @ 1×, `90.4×` @ 10×) | [Laporan M2](./modul-2-rendering-pipeline-primitif-2d/03-laporan-analisis.md) &bull; [Figures](./modul-2-rendering-pipeline-primitif-2d/figures/shared_edge_coverage.png) | [presentasi-modul-2.html](./docs/presentasi-modul-2.html) |
+| **3** | `tests.py` **PASS (8/8)** | Raster3D (`128.8 ms`) vs Raytrace (`1044.1 ms`, `8.11×`), `PSNR 76.9 dB`, `SSIM 1.000`; 3 bug: `inside-out` (`SSIM 0.790`), `zfight` (`2,852 -> 184 px`), `stretched` (`SSIM 0.594`) | [Laporan M3](./modul-3-transformasi-3d-proyeksi-realtime/03-laporan-analisis.md) &bull; [Figures](./modul-3-transformasi-3d-proyeksi-realtime/figures/raster_vs_raytrace.png) | [presentasi-modul-3.html](./docs/presentasi-modul-3.html) |
+| **4** | `tests.py` **PASS (40/40)** | IK `(4,1)` err `4.44e-16`; Slerp `36.00°`; Gimbal lock `RzRyRx` (`yaw=90°`) & `RxRzRy` (`roll=90°`) = `1.11e-16`; Foot-slide `2.50 m -> 0.00 m`; Godot 4 (`0 missing script`) | [Laporan M4](./modul-4-animasi-kinematika-game-engine/03-laporan-analisis.md) &bull; [Figures](./modul-4-animasi-kinematika-game-engine/figures/foot_slide_evidence.png) | [presentasi-modul-4.html](./docs/presentasi-modul-4.html) |
+| **5** | *Siap Fase 5* | Ray pinhole dibalik, volume rendering compositing, differentiable voxel NeRF + finite-diff check, `nerf_bug.py` cakupan view, & Pusaka3D AR Explainer (`<model-viewer>`) | [Template M5](./modul-5-grafika-ai-nerf-world-model-ar/README.md) | *Menunggu Fase 5* |
 
 ## Struktur Folder Repositori
 
@@ -23,11 +34,12 @@ grafika-komputer/
 ├── PROMPT.md                                       # Playbook prompt Fase 0..Finalisasi
 ├── README.md                                       # Dokumentasi ini
 ├── materials/zip/                                  # Taruh PDF modul & starter code ZIP di sini
-├── code/                                           # Hasil ekstrak Module1..Module4 (tanpa folder ganda)
+├── code/                                           # Hasil ekstrak Module1..Module5 (tanpa folder ganda)
 ├── modul-1-representasi-digital-warna-memori/      # Dokumentasi, PREDICTION.md, figures/
 ├── modul-2-rendering-pipeline-primitif-2d/         # Dokumentasi, PREDICTION.md, figures/
 ├── modul-3-transformasi-3d-proyeksi-realtime/      # Dokumentasi, PREDICTION.md, figures/
 ├── modul-4-animasi-kinematika-game-engine/         # Dokumentasi, PREDICTION.md, figures/
+├── modul-5-grafika-ai-nerf-world-model-ar/         # Dokumentasi, PREDICTION.md, figures/
 └── docs/
     └── index.html                                  # Portal PPT HTML Interaktif (GitHub Pages: main /docs)
 ```

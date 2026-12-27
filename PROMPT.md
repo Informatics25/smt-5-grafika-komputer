@@ -77,13 +77,28 @@ Jangan jalankan git commit/push otomatis.
 
 ---
 
+## Fase 5: Modul 5 — Grafika AI: NeRF, World Model & Augmented Reality
+
+```text
+Jalankan workflow 4 tahap (.agent/workflows/run-module.md) untuk Modul 5 (modul-5-grafika-ai-nerf-world-model-ar/ & code/Module5/).
+Ikuti urutan ketat:
+1. Tahap 1 (Studi Pendahuluan): Lengkapi 01-studi-pendahuluan.md untuk Q1–Q5 (pembangkitan ray pinhole dibalik & hitung manual f=100, (320,240), piksel (400,240); volume rendering alpha/transmittance & hitung manual 3 sampel (0.5, 0.5, 1.0); differentiable renderer, softplus/sigmoid & verifikasi central finite differences; insiden ArtStation Des 2022 & pindaian Nefertiti 2016 + provenans; AR marker vs SLAM & skala meter).
+2. Tahap 2A (GERBANG STOP PREDICTION.md): Sebelum membaca angka perbaikan nerf_bug.py atau menguji oklusi hotspot di <model-viewer>, lengkapi modul-5-grafika-ai-nerf-world-model-ar/PREDICTION.md (alasan training PSNR saja tidak cukup pada 2 view rapat [0,20] deg vs held-out 190 deg, serta prediksi hotspot paling sulit di-occlusion-cull). BERHENTI agar saya bisa me-review dan meng-commit PREDICTION.md secara manual.
+3. Tahap 2B (Setelah konfirmasi commit): Jalankan & verifikasi primitif from-scratch NumPy (ray_generator.py, volume_render.py, capture.py, fit_nerf_toy.py, cek gradien finite-difference + uji rusak sengaja, perbaikan nerf_bug.py >1 dB novel-view, eksperimen inisialisasi sigma_raw / view tambahan), jalankan python tests.py sampai ALL CHECKS PASSED, bangun & verifikasi ar_app/ (make_temple_glb.py, verify_ar_app.py 10/10, 5 hotspot dwibahasa + mode kuis + ar-scale="fixed"), dan simpan bukti visual ke figures/.
+4. Tahap 3 (Laporan Analisis): Lengkapi 03-laporan-analisis.md (A1–A5, reproduksi manual arah ray >=3 desimal, bukti finite-difference, diagnosis nerf_bug.py, rekonsiliasi oklusi AR + >=2 keterbatasan + integrasi capstone M3/M4, persiapan Viva).
+5. Tahap 4 (PPT HTML Interaktif): Buat modul-5-grafika-ai-nerf-world-model-ar/presentasi-modul-5.html (sertakan simulator Volume Rendering & Transmittance interaktif + bukti visual) lalu cerminkan ke docs/presentasi-modul-5.html (Anti-404).
+Jangan jalankan git commit/push otomatis.
+```
+
+---
+
 ## Fase Audit Cross-Check (Read-Only)
 
 ```text
 Lakukan audit cross-check READ-ONLY pada seluruh repositori grafika-komputer/:
-1. Periksa kelengkapan seluruh file dokumentasi Modul 1 s.d. Modul 4 (README.md, 01-studi-pendahuluan.md, 02-praktikum.md, 03-laporan-analisis.md, PREDICTION.md, dan isi figures/) — pastikan tidak ada placeholder kosong atau angka fiktif.
-2. Validasi aturan Anti-404 di docs/: pastikan docs/index.html dan docs/presentasi-modul-1..4.html semua ada, tidak ada tautan relatif '../modul-...', dan seluruh referensi gambar valid.
-3. Jalankan uji regresi untuk seluruh modul (Modul 1: make test, Modul 2: node tests.mjs, Modul 3: python tests.py, Modul 4: python tests.py) dan tampilkan ringkasan PASS/FAIL.
+1. Periksa kelengkapan seluruh file dokumentasi Modul 1 s.d. Modul 5 (README.md, 01-studi-pendahuluan.md, 02-praktikum.md, 03-laporan-analisis.md, PREDICTION.md, dan isi figures/) — pastikan tidak ada placeholder kosong atau angka fiktif.
+2. Validasi aturan Anti-404 di docs/: pastikan docs/index.html dan docs/presentasi-modul-1..5.html semua ada, tidak ada tautan relatif '../modul-...', dan seluruh referensi gambar valid.
+3. Jalankan uji regresi untuk seluruh modul (Modul 1: tests.py, Modul 2: node tests.mjs, Modul 3: python tests.py, Modul 4: python tests.py, Modul 5: python tests.py) dan tampilkan ringkasan PASS/FAIL.
 4. Jalankan git status untuk memastikan tidak ada file build/cache/zip/secret yang bocor dari .gitignore.
 Laporkan temuan dalam bentuk tabel checklist. Jangan ubah file atau commit.
 ```
@@ -94,8 +109,8 @@ Laporkan temuan dalam bentuk tabel checklist. Jangan ubah file atau commit.
 
 ```text
 Lakukan finalisasi repositori grafika-komputer/ sebelum push akhir:
-1. Sinkronkan ringkasan hasil pengukuran nyata & tautan bukti visual terbaru dari Modul 1–4 ke docs/index.html dan README.md root.
+1. Sinkronkan ringkasan hasil pengukuran nyata & tautan bukti visual terbaru dari Modul 1–5 ke docs/index.html dan README.md root.
 2. Audit seluruh tautan Markdown di README.md, .github/profile/README.md, dan tiap folder modul agar bebas broken link.
-3. Jalankan verifikasi regresi penuh terakhir untuk Modul 1–4.
+3. Jalankan verifikasi regresi penuh terakhir untuk Modul 1–5.
 4. Berikan panduan langkah-demi-langkah (perintah git add, git commit, git push) yang siap saya jalankan secara manual untuk mempublikasikan ke GitHub Organization dan mengaktifkan GitHub Pages (branch main, folder /docs).
 ```

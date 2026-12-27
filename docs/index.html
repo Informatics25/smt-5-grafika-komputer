@@ -264,7 +264,8 @@
     <button class="pill" data-goto="4">Modul 2</button>
     <button class="pill" data-goto="6">Modul 3</button>
     <button class="pill" data-goto="8">Modul 4</button>
-    <button class="pill" data-goto="10">Org &amp; Progres</button>
+    <button class="pill" data-goto="10">Modul 5</button>
+    <button class="pill" data-goto="12">Org &amp; Progres</button>
   </div>
   <div class="controls">
     <button class="icon-btn" id="btn-grid" title="Grid Overview (G)">⊞ Grid</button>
@@ -312,6 +313,13 @@
         <h3>Animasi, Kinematika &amp; Game Engine</h3>
         <p style="font-size:0.84rem;color:var(--text-muted);line-height:1.45;margin-top:6px;">
           Forward Kinematics, Inverse Kinematics 2-bone (aturan cosinus), spline Catmull-Rom, Euler vs Quaternion (gimbal lock &amp; slerp), &amp; Godot 4.
+        </p>
+      </div>
+      <div class="card clickable" onclick="goTo(10)">
+        <span class="tag" style="color:var(--danger);border-color:var(--danger);">MODUL 5</span><span class="tag green">NumPy + WebXR</span>
+        <h3>Grafika AI: NeRF, World Model &amp; AR</h3>
+        <p style="font-size:0.84rem;color:var(--text-muted);line-height:1.45;margin-top:6px;">
+          Pembangkit ray pinhole dibalik, volume rendering compositing, differentiable renderer &amp; finite-difference, provenans aset AI, &amp; <code>&lt;model-viewer&gt;</code> AR.
         </p>
       </div>
     </div>
@@ -378,13 +386,13 @@
           <li><strong>Out:</strong> Proyek Godot 4 (HTML5/Desk)</li>
         </ul>
       </div>
-      <div class="pipe-step m5">
-        <span class="tag" style="color:var(--danger);border-color:var(--danger);">Lanjutan • M5 &amp; UAS</span>
-        <h3>NeRF, AR &amp; Capstone</h3>
+      <div class="pipe-step m5" style="opacity:1;">
+        <span class="tag" style="color:var(--danger);border-color:var(--danger);">Tahap 5 • M5 &amp; Capstone</span>
+        <h3>NeRF, World Model &amp; AR</h3>
         <ul class="clean" style="margin-top:6px;">
           <li>Kamera pinhole M3 dibalik jadi ray generator</li>
-          <li>Volume rendering &amp; WebXR AR</li>
-          <li>Integrasi penuh 1 subjek Pusaka3D</li>
+          <li>Volume rendering &amp; differentiable NeRF</li>
+          <li><strong>Out:</strong> Pusaka3D AR Explainer (<code>&lt;model-viewer&gt;</code>)</li>
         </ul>
       </div>
     </div>
@@ -735,10 +743,97 @@
     </div>
   </section>
 
-  <!-- SLIDE 10: STRUKTUR GITHUB ORG & CHECKLIST PROGRES -->
+  <!-- SLIDE 10: MODUL 5 - KONSEP & SIMULATOR -->
+  <section class="slide" data-title="Modul 5: Konsep Inti & Simulator Volume Rendering">
+    <div class="slide-kicker">Modul 5 • Sub-CPMK-6 • Python NumPy + &lt;model-viewer&gt; WebXR</div>
+    <h2>Grafika AI: NeRF, World Model &amp; Augmented Reality</h2>
+    <div class="grid-2">
+      <div class="card">
+        <h3>Konsep Inti Modul 5</h3>
+        <ul class="clean">
+          <li><strong>Pinhole Dibalik (Ray Generator):</strong> Untuk piksel <code>(u, v)</code>, arah ray kamera adalah <code>((u-cx)/f, -(v-cy)/f, -1)</code> (<code>y</code> dibalik karena baris piksel bertambah ke bawah).</li>
+          <li><strong>Volume Rendering:</strong> Opasitas <code>&alpha;<sub>i</sub> = 1 - exp(-&sigma;<sub>i</sub>&delta;)</code>, transmittance <code>T<sub>i</sub> = &Pi;<sub>j&lt;i</sub>(1 - &alpha;<sub>j</sub>)</code>, warna piksel <code>C = &Sigma; T<sub>i</sub>&alpha;<sub>i</sub>c<sub>i</sub> + T<sub>N</sub>c<sub>bg</sub></code>.</li>
+          <li><strong>Differentiable Renderer:</strong> Reparameterisasi <code>&sigma; = softplus(&sigma;<sub>raw</sub>)</code> &amp; <code>c = sigmoid(c<sub>raw</sub>)</code> agar gradient descent tetap fisik; verifikasi backward pass via <em>central finite differences</em> (~10<sup>-11</sup>).</li>
+          <li><strong>Cakupan View vs Jumlah View:</strong> Model 2 view rapat overfit ke training view namun kolaps di <em>held-out novel view</em>; penyebaran 360&deg; memulihkan kualitas novel view.</li>
+          <li><strong>Augmented Reality:</strong> <code>&lt;model-viewer ar ar-scale="fixed"&gt;</code> (Scene Viewer / Quick Look / WebXR) dengan skala meter sejati, 5 hotspot dwibahasa, &amp; catatan provenans aset.</li>
+        </ul>
+      </div>
+      <div class="widget-box">
+        <h3>Simulator Interaktif: Volume Rendering 3 Sampel (R, G, B)</h3>
+        <div class="widget-row">
+          <label>&sigma;<sub>1</sub> (Merah): <strong id="m5-s1-val">1.00</strong></label>
+          <input type="range" id="m5-s1" min="0" max="500" value="100">
+        </div>
+        <div class="widget-row">
+          <label>&sigma;<sub>2</sub> (Hijau): <strong id="m5-s2-val">1.00</strong></label>
+          <input type="range" id="m5-s2" min="0" max="500" value="100">
+        </div>
+        <div class="widget-row">
+          <label>&sigma;<sub>3</sub> (Biru): <strong id="m5-s3-val">10.00</strong></label>
+          <input type="range" id="m5-s3" min="0" max="1000" value="1000">
+        </div>
+        <div class="widget-row">
+          <label>Step &delta;: <strong id="m5-d-val">0.693</strong></label>
+          <input type="range" id="m5-d" min="10" max="200" value="69">
+        </div>
+        <div id="m5-swatch" class="swatch" style="padding:16px;">Warna Piksel Komposit</div>
+        <div id="m5-vol-out" style="font-size:0.8rem;font-family:var(--font-mono);line-height:1.5;background:var(--bg-card);padding:10px;border-radius:8px;border:1px solid var(--border);"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 11: MODUL 5 - 3 TAB INTERAKTIF -->
+  <section class="slide" data-title="Modul 5: Studi Pendahuluan, Praktikum & Rubrik">
+    <div class="slide-kicker">Modul 5 • Rincian Tugas &amp; Penilaian</div>
+    <h2>Modul 5 — Panduan Eksekusi &amp; Rubrik</h2>
+    <div class="tabs" data-tabgroup="m5">
+      <button class="tab-btn active" onclick="switchTab('m5',0,this)">1. Studi Pendahuluan</button>
+      <button class="tab-btn" onclick="switchTab('m5',1,this)">2. Praktikum (Lab 1–3)</button>
+      <button class="tab-btn" onclick="switchTab('m5',2,this)">3. Laporan Analisis &amp; Rubrik</button>
+    </div>
+    <div class="card">
+      <div class="tab-panel active" data-tab="m5-0">
+        <h3>Tugas Pra-Modul (Min. 4 Halaman, Spasi 1.5)</h3>
+        <ul class="clean">
+          <li><strong>Q1 (Ray Pinhole):</strong> Kebalikan proyeksi Modul 3, hitung manual <code>f=100, (320,240), piksel (400,240)</code> &rarr; <code>(0.8, 0, -1)</code> &rarr; normal <code>(0.625, 0, -0.781)</code>, alasan negasi sumbu <code>y</code>.</li>
+          <li><strong>Q2 (Volume Rendering):</strong> Arti fisis <code>&sigma; &rarr; 0</code> vs <code>&sigma; &rarr; &infin;</code>, transmittance <code>T<sub>i</sub></code>, hitung manual 3 sampel <code>&alpha;=(0.5, 0.5, 1.0)</code> (R, G, B) &rarr; bobot <code>(0.5, 0.25, 0.25)</code>.</li>
+          <li><strong>Q3 (Differentiable &amp; Gradien):</strong> Reparameterisasi <code>softplus</code> &amp; <code>sigmoid</code>, dampak <code>&sigma; &lt; 0</code>, &amp; verifikasi <em>central finite differences</em>.</li>
+          <li><strong>Q4 (Insiden Nyata):</strong> Protes <em>No AI Art</em> ArtStation (Des 2022) &amp; pindaian 3D Nefertiti oleh Al-Badri &amp; Nelles (2016) + baris provenans aset.</li>
+          <li><strong>Q5 (AR):</strong> Anchoring berbasis marker vs tanpa marker (SLAM ARCore/ARKit) &amp; pentingnya skala meter (<code>ar-scale="fixed"</code>).</li>
+        </ul>
+      </div>
+      <div class="tab-panel" data-tab="m5-1">
+        <h3>Checklist Praktikum (`code/Module5/`)</h3>
+        <ul class="clean">
+          <li><strong>Lab 1:</strong> Capture 15–30 foto atau <code>python capture.py</code> (8-view ring), baca dokumentasi <code>nerfstudio</code>, hitung manual ray pinhole, &amp; refleksi kasus Q4.</li>
+          <li><strong>Lab 2 (Gerbang PREDICTION.md):</strong> Reproduksi E1–E2, perluas <code>nerf_toy.py</code>, verifikasi finite-difference (~10<sup>-11</sup>) + uji rusak sengaja, diagnosis &amp; perbaiki <code>nerf_bug.py</code> (2 view rapat vs 8 view menyebar, naik &gt;1 dB novel-view PSNR), &amp; uji inisialisasi <code>&sigma;<sub>raw</sub></code>.</li>
+          <li><strong>Lab 3:</strong> Bangkitkan <code>pusaka_temple.glb</code> &amp; 5 hotspot dwibahasa (<code>make_temple_glb.py</code>), uji oklusi hotspot + mode kuis via <code>verify_ar_app.py</code> (10/10), &amp; publikasikan <code>ar_app/</code> lewat HTTPS GitHub Pages.</li>
+        </ul>
+        <pre style="margin-top:10px;">python capture.py &amp;&amp; python fit_nerf_toy.py &amp;&amp; python nerf_bug.py &amp;&amp; python tests.py &amp;&amp; python ar_app/verify_ar_app.py</pre>
+      </div>
+      <div class="tab-panel" data-tab="m5-2">
+        <h3>Laporan Analisis (A1–A5), Viva &amp; Rubrik Resmi</h3>
+        <p style="font-size:0.84rem;color:var(--text-muted);margin-bottom:8px;">
+          Sertakan: arah ray manual (&ge;3 desimal), bukti finite-difference + uji rusak sengaja, analisis <code>nerf_bug.py</code> (training vs novel-view PSNR), verifikasi <code>verify_ar_app.py</code> + uji perangkat nyata, integrasi aset M3/M4, &amp; &ge;2 keterbatasan.
+        </p>
+        <table>
+          <thead><tr><th>Kriteria Penilaian Modul 5 (Skor 1–4)</th><th>Bobot</th></tr></thead>
+          <tbody>
+            <tr><td>Pemahaman &amp; pipeline (NeRF / world model)</td><td><strong>25%</strong></td></tr>
+            <tr><td>Kualitas hasil rekonstruksi / pembangkitan</td><td><strong>25%</strong></td></tr>
+            <tr><td>Aplikasi AR / integrasi</td><td><strong>25%</strong></td></tr>
+            <tr><td>Pemanfaatan aset &amp; interpretasi</td><td><strong>15%</strong></td></tr>
+            <tr><td>Ketepatan waktu</td><td><strong>10%</strong></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 12: STRUKTUR GITHUB ORG & CHECKLIST PROGRES -->
   <section class="slide" data-title="Struktur GitHub Organization & Checklist Progres">
     <div class="slide-kicker">Workspace Antigravity &amp; GitHub Pages (main /docs)</div>
-    <h2>Struktur Repositori &amp; Pelacak Progres Modul 1–4</h2>
+    <h2>Struktur Repositori &amp; Pelacak Progres Modul 1–5</h2>
     <div class="grid-2">
       <div class="card">
         <h3>Struktur Baku &amp; Aturan Anti-404</h3>
@@ -749,21 +844,33 @@
 │   └── workflows/run-module.md
 ├── AGENTS.md &amp; PROMPT.md &amp; README.md
 ├── materials/zip/   (PDF + starter ZIP)
-├── code/            (Module1 .. Module4)
+├── code/            (Module1 .. Module5)
 ├── modul-1-representasi-digital-warna-memori/
 ├── modul-2-rendering-pipeline-primitif-2d/
 ├── modul-3-transformasi-3d-proyeksi-realtime/
 ├── modul-4-animasi-kinematika-game-engine/
+├── modul-5-grafika-ai-nerf-world-model-ar/
 └── docs/
     ├── index.html   (Portal ini)
-    └── presentasi-modul-1..4.html (Mirror)</pre>
+    └── presentasi-modul-1..5.html (Mirror)</pre>
         <p style="font-size:0.82rem;color:var(--text-muted);margin-top:10px;line-height:1.5;">
-          <strong>Tautan Presentasi Per Modul (Anti-404):</strong> Setelah tiap modul selesai di Antigravity, salin ke <code>docs/</code> dan buka lewat:
-          <a class="ext-link" href="./presentasi-modul-1.html">M1</a> &bull;
-          <a class="ext-link" href="./presentasi-modul-2.html">M2</a> &bull;
-          <a class="ext-link" href="./presentasi-modul-3.html">M3</a> &bull;
-          <a class="ext-link" href="./presentasi-modul-4.html">M4</a>
+          <strong>Tautan Presentasi Per Modul (Anti-404):</strong>
+          <a class="ext-link" href="./presentasi-modul-1.html">M1 (10/10 PASS)</a> &bull;
+          <a class="ext-link" href="./presentasi-modul-2.html">M2 (10/10 PASS)</a> &bull;
+          <a class="ext-link" href="./presentasi-modul-3.html">M3 (8/8 PASS)</a> &bull;
+          <a class="ext-link" href="./presentasi-modul-4.html">M4 (40/40 PASS)</a> &bull;
+          <a class="ext-link" href="./presentasi-modul-5.html">M5 (Siap Fase 5)</a>
         </p>
+        <table style="margin-top:10px;font-size:0.78rem;">
+          <thead><tr><th>Mod</th><th>Verifikasi Nyata</th></tr></thead>
+          <tbody>
+            <tr><td><strong>M1</strong></td><td>Gamma diff <code>20.2</code> (PSNR <code>21.5 dB</code>); AVIF q40 <code>367 B / 3,208 B</code></td></tr>
+            <tr><td><strong>M2</strong></td><td>Top-Left <code>36/0/0</code>; Bench forward <code>357.7&times;</code> (1&times;) &amp; <code>90.4&times;</code> (10&times;)</td></tr>
+            <tr><td><strong>M3</strong></td><td>Raster vs RT <code>76.9 dB</code> (<code>8.11&times;</code>); zfight <code>2,852 &rarr; 184 px</code></td></tr>
+            <tr><td><strong>M4</strong></td><td>IK err <code>4.44e-16</code>; Gimbal <code>1.11e-16</code>; Foot-slide <code>2.50 &rarr; 0.00 m</code></td></tr>
+            <tr><td><strong>M5</strong></td><td>Template &amp; starter <code>code/Module5/</code> siap dieksekusi (Fase 5)</td></tr>
+          </tbody>
+        </table>
       </div>
       <div class="card">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
@@ -817,6 +924,7 @@
       if (target === 4 && (current === 4 || current === 5)) isActive = true;
       if (target === 6 && (current === 6 || current === 7)) isActive = true;
       if (target === 8 && (current === 8 || current === 9)) isActive = true;
+      if (target === 10 && (current === 10 || current === 11)) isActive = true;
       p.classList.toggle('active', isActive);
     });
 
@@ -824,6 +932,7 @@
     if (current === 4) drawM2();
     if (current === 6) drawM3();
     if (current === 8) drawM4();
+    if (current === 10) updateM5();
   }
 
   function goTo(idx) {
@@ -1150,12 +1259,46 @@
   m4cv.addEventListener('mousemove', e => { if (m4Drag) setM4FromEvt(e); });
   document.getElementById('m4-elbow-down').addEventListener('change', drawM4);
 
+  // ====== WIDGET MODUL 5: VOLUME RENDERING COMPOSITING ======
+  function updateM5() {
+    const s1 = Number(document.getElementById('m5-s1').value) / 100;
+    const s2 = Number(document.getElementById('m5-s2').value) / 100;
+    const s3 = Number(document.getElementById('m5-s3').value) / 100;
+    const d = Number(document.getElementById('m5-d').value) / 100;
+    document.getElementById('m5-s1-val').textContent = s1.toFixed(2);
+    document.getElementById('m5-s2-val').textContent = s2.toFixed(2);
+    document.getElementById('m5-s3-val').textContent = s3.toFixed(2);
+    document.getElementById('m5-d-val').textContent = d.toFixed(3);
+
+    const a1 = 1 - Math.exp(-s1 * d);
+    const a2 = 1 - Math.exp(-s2 * d);
+    const a3 = 1 - Math.exp(-s3 * d);
+    const T1 = 1.0, w1 = T1 * a1;
+    const T2 = T1 * (1 - a1), w2 = T2 * a2;
+    const T3 = T2 * (1 - a2), w3 = T3 * a3;
+    const Tbg = T3 * (1 - a3);
+    const R = w1, G = w2, B = w3;
+    const sw = document.getElementById('m5-swatch');
+    const r8 = Math.round(R * 255), g8 = Math.round(G * 255), b8 = Math.round(B * 255);
+    sw.style.background = `rgb(${r8},${g8},${b8})`;
+    sw.style.color = (R * 0.2126 + G * 0.7152 + B * 0.0722) > 0.45 ? '#000' : '#fff';
+    sw.textContent = `C = (${R.toFixed(3)}, ${G.toFixed(3)}, ${B.toFixed(3)})`;
+    document.getElementById('m5-vol-out').innerHTML =
+      `&alpha; = (${a1.toFixed(3)}, ${a2.toFixed(3)}, ${a3.toFixed(3)}) | T = (${T1.toFixed(3)}, ${T2.toFixed(3)}, ${T3.toFixed(3)})<br>` +
+      `w = (${w1.toFixed(3)}, ${w2.toFixed(3)}, ${w3.toFixed(3)}) | bg = ${Tbg.toFixed(3)} | &Sigma;w+bg = <strong>${(w1+w2+w3+Tbg).toFixed(3)}</strong>`;
+  }
+  ['m5-s1','m5-s2','m5-s3','m5-d'].forEach(id =>
+    document.getElementById(id).addEventListener('input', updateM5)
+  );
+  updateM5();
+
   // ====== CHECKLIST LOCALSTORAGE ======
   const mods = [
     { id: 'm1', name: 'Modul 1: Representasi Digital & Warna' },
     { id: 'm2', name: 'Modul 2: Rendering Pipeline & Primitif 2D' },
     { id: 'm3', name: 'Modul 3: Transformasi 3D & Real-Time' },
-    { id: 'm4', name: 'Modul 4: Animasi, Kinematika & Godot 4' }
+    { id: 'm4', name: 'Modul 4: Animasi, Kinematika & Godot 4' },
+    { id: 'm5', name: 'Modul 5: Grafika AI (NeRF, World Model & AR)' }
   ];
   const stages = ['1. Studi Pendahuluan', '2. Praktikum + Figures', '3. Laporan Analisis', '4. PPT HTML (docs/)'];
   let state = JSON.parse(localStorage.getItem('gk_progress_v1') || '{}');
